@@ -22,7 +22,7 @@ sealed interface PairUiState {
 
 /**
  * Pairs from the first QR the camera reads, ignoring further frames until the attempt ends.
- * On success the pairing store changes and navigation moves to Scan on its own; this screen
+ * On success the pairing store changes and navigation moves to the Paired confirmation; this screen
  * goes back to [PairUiState.Scanning] so it is ready if the phone is ever unpaired again.
  */
 class PairViewModel(private val pair: suspend (String) -> PairingResult) : ViewModel() {

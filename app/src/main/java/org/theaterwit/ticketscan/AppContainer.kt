@@ -102,6 +102,8 @@ class AppContainer(context: Context) {
         appScope.launch {
             // Paired: download the list now and keep it fresh. Unpaired: stop refreshing.
             pairingStore.state.distinctUntilChangedBy { it is PairingState.Paired }.collect { state ->
+                // Before any new download is requested, so the Paired screen only sees this pairing's.
+                doorListSync.forgetLatestResult()
                 if (state is PairingState.Paired) {
                     scheduler.startPeriodicRefresh()
                     scheduler.requestUpload()

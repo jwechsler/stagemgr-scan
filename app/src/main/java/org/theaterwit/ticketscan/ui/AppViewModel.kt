@@ -24,6 +24,11 @@ class AppViewModel(pairingState: StateFlow<PairingState>) : ViewModel() {
         mutableNav.update { Navigator.open(it, destination) }
     }
 
+    /** The usher tapped Start scanning on the Paired confirmation. */
+    fun startScanning() {
+        mutableNav.update { Navigator.startScanning(it) }
+    }
+
     /** True when Back was handled here; false lets Android close the app as usual. */
     fun back(): Boolean {
         val previous = Navigator.back(mutableNav.value) ?: return false

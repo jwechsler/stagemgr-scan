@@ -1,5 +1,8 @@
 package org.theaterwit.ticketscan.sync
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.theaterwit.ticketscan.api.ApiResult
 import org.theaterwit.ticketscan.api.DoorList
 import org.theaterwit.ticketscan.api.ScannerClient
@@ -37,7 +40,22 @@ class DoorListSync(
     private val retention: DataRetention,
     private val clock: Clock,
 ) {
-    suspend fun sync(): DoorListSyncResult = when (val answer = client.doorList()) {
+    private val mutableLatestResult = MutableStateFlow<DoorListSyncResult?>(null)
+
+    /**
+     * The result of the last download since [forgetLatestResult], whoever ran it (the background
+     * worker or Settings); null until one finishes. The Paired screen watches it for the first sync.
+     */
+    val latestResult: StateFlow<DoorListSyncResult?> = mutableLatestResult.asStateFlow()
+
+    /** Called whenever the pairing changes, so a result from an earlier pairing is never shown. */
+    fun forgetLatestResult() {
+        mutableLatestResult.value = null
+    }
+
+    suspend fun sync(): DoorListSyncResult = download().also { mutableLatestResult.value = it }
+
+    private suspend fun download(): DoorListSyncResult = when (val answer = client.doorList()) {
         is ApiResult.Success -> store(answer.value)
         is ApiResult.Unauthorized -> {
             pairing.clear()

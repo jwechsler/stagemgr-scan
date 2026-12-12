@@ -19,6 +19,8 @@ import org.theaterwit.ticketscan.AppContainer
 import org.theaterwit.ticketscan.ui.common.DisplayTime
 import org.theaterwit.ticketscan.ui.pair.PairScreen
 import org.theaterwit.ticketscan.ui.pair.PairViewModel
+import org.theaterwit.ticketscan.ui.pair.PairedScreen
+import org.theaterwit.ticketscan.ui.pair.PairedViewModel
 import org.theaterwit.ticketscan.ui.recent.RecentScreen
 import org.theaterwit.ticketscan.ui.recent.RecentViewModel
 import org.theaterwit.ticketscan.ui.result.AndroidResultFeedback
@@ -45,6 +47,7 @@ fun TicketScanApp(container: AppContainer) {
         Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
             when (nav.destination) {
                 Destination.PAIR -> PairRoute(container, nav.showUnpairedNotice)
+                Destination.PAIRED -> PairedRoute(container, onStartScanning = app::startScanning)
                 Destination.SCAN -> ScanRoute(container, onOpen = app::open)
                 Destination.RECENT -> RecentRoute(container, onBack = { app.back() })
                 Destination.SETTINGS -> SettingsRoute(container, onBack = { app.back() })
@@ -58,6 +61,15 @@ private fun PairRoute(container: AppContainer, showUnpairedNotice: Boolean) {
     val vm: PairViewModel = viewModel { PairViewModel(container.pairingService::pair) }
     val state by vm.state.collectAsStateWithLifecycle()
     PairScreen(state = state, showUnpairedNotice = showUnpairedNotice, onQr = vm::onQr, onTryAgain = vm::tryAgain)
+}
+
+@Composable
+private fun PairedRoute(container: AppContainer, onStartScanning: () -> Unit) {
+    val vm: PairedViewModel = viewModel {
+        PairedViewModel(container.pairingState, container.doorListSync.latestResult)
+    }
+    val state by vm.state.collectAsStateWithLifecycle()
+    PairedScreen(state = state, onStartScanning = onStartScanning)
 }
 
 @Composable

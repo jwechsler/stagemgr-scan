@@ -22,6 +22,18 @@
     <string name="pair_in_progress">Pairing…</string>
     <string name="pair_unpaired_notice">This phone is no longer paired. Ask an administrator for a new pairing code.</string>
 
+    <!-- Paired confirmation -->
+    <string name="paired_title">Paired</string>
+    <string name="paired_device_name">This phone is now %s</string>
+    <string name="paired_door_list_loading">Getting today\'s door list…</string>
+    <plurals name="paired_door_list_ready">
+        <item quantity="one">Door list ready: %d ticket today</item>
+        <item quantity="other">Door list ready: %d tickets today</item>
+    </plurals>
+    <string name="paired_door_list_empty">No digital tickets today</string>
+    <string name="paired_door_list_failed">Could not get the door list. It will retry when the phone is online.</string>
+    <string name="paired_start_scanning">Start scanning</string>
+
     <!-- Scan screen header -->
     <string name="header_online">Online</string>
     <string name="header_offline">Offline</string>
