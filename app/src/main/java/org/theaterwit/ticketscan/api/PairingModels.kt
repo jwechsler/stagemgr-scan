@@ -44,6 +44,8 @@ data class StatusResponse(
     @SerialName("device") val device: DeviceInfo,
     @SerialName("server_time") val serverTime: String? = null,
     @SerialName("api_version") val apiVersion: Int? = null,
+    /** Development servers only: the frozen "now" the server judges scans against; null otherwise. */
+    @SerialName("pretend_time") val pretendTime: String? = null,
 )
 
 /** The envelope every error response carries. `message` is written for an usher. */

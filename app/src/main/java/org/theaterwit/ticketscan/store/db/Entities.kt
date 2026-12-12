@@ -14,6 +14,8 @@ data class DoorListMetaEntity(
     @ColumnInfo(name = "generated_at") val generatedAt: String?,
     @ColumnInfo(name = "admission_window_seconds") val admissionWindowSeconds: Long,
     @ColumnInfo(name = "synced_at") val syncedAt: Long,
+    /** Development servers' frozen "now", ISO 8601 with offset; null for a real list. Added in version 2. */
+    @ColumnInfo(name = "pretend_time") val pretendTime: String? = null,
 ) {
     companion object {
         const val SINGLE_ROW_ID = 0

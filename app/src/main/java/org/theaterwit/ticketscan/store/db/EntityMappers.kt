@@ -25,6 +25,7 @@ object EntityMappers {
         generatedAt = list.meta.generatedAt?.let(WireTime::format),
         admissionWindowSeconds = list.doorList.admissionWindow.seconds,
         syncedAt = list.meta.syncedAt.toEpochMilli(),
+        pretendTime = list.doorList.pretendTime?.let(WireTime::format),
     )
 
     fun entryEntity(entry: DoorListEntry): DoorListEntryEntity = DoorListEntryEntity(
@@ -47,7 +48,11 @@ object EntityMappers {
     )
 
     fun offlineDoorList(meta: DoorListMetaEntity, entries: List<DoorListEntryEntity>): OfflineDoorList =
-        OfflineDoorList(entries.map(::entry), Duration.ofSeconds(meta.admissionWindowSeconds))
+        OfflineDoorList(
+            entries = entries.map(::entry),
+            admissionWindow = Duration.ofSeconds(meta.admissionWindowSeconds),
+            pretendTime = WireTime.parseOrNull(meta.pretendTime),
+        )
 
     fun entry(entity: DoorListEntryEntity): DoorListEntry = DoorListEntry(
         tokenDigest = entity.tokenDigest,

@@ -64,6 +64,14 @@ fun PairedScreen(state: PairedUiState, onStartScanning: () -> Unit, modifier: Mo
             )
         }
         DoorListLine(state.doorList)
+        state.testClock?.let {
+            Text(
+                text = stringResource(R.string.test_clock, it),
+                style = MaterialTheme.typography.bodyLarge,
+                color = WarningColour,
+                textAlign = TextAlign.Center,
+            )
+        }
         Spacer(modifier = Modifier.weight(1f))
         BigButton(
             label = stringResource(R.string.paired_start_scanning),

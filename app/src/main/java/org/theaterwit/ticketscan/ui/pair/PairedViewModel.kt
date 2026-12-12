@@ -3,14 +3,18 @@ package org.theaterwit.ticketscan.ui.pair
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.theaterwit.ticketscan.pairing.PairingState
 import org.theaterwit.ticketscan.sync.DoorListSyncResult
+import org.theaterwit.ticketscan.ui.common.DisplayTime
+import java.time.OffsetDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -29,6 +33,8 @@ data class PairedUiState(
     val deviceName: String,
     val server: String,
     val doorList: FirstDoorList,
+    /** "Wed Feb 17, 1:00 PM" when the stored door list has a development pretend time; else null. */
+    val testClock: String? = null,
 )
 
 /**
@@ -42,15 +48,17 @@ class PairedViewModel(
     pairingState: StateFlow<PairingState>,
     latestSync: StateFlow<DoorListSyncResult?>,
     isOnline: StateFlow<Boolean>,
+    /** The stored door list's pretend time (development servers only). */
+    doorListPretendTime: Flow<OffsetDateTime?> = flowOf(null),
 ) : ViewModel() {
     private val hasWaitedTooLong = MutableStateFlow(false)
 
     val state: StateFlow<PairedUiState> =
-        combine(pairingState, latestSync, isOnline, hasWaitedTooLong, ::present)
+        combine(pairingState, latestSync, isOnline, hasWaitedTooLong, doorListPretendTime, ::present)
             .stateIn(
                 viewModelScope,
                 SharingStarted.Eagerly,
-                present(pairingState.value, latestSync.value, isOnline.value, hasWaitedTooLong.value),
+                present(pairingState.value, latestSync.value, isOnline.value, hasWaitedTooLong.value, null),
             )
 
     init {
@@ -69,12 +77,14 @@ class PairedViewModel(
             sync: DoorListSyncResult?,
             isOnline: Boolean,
             hasWaitedTooLong: Boolean,
+            pretendTime: OffsetDateTime? = null,
         ): PairedUiState {
             val paired = pairing as? PairingState.Paired
             return PairedUiState(
                 deviceName = paired?.deviceName.orEmpty(),
                 server = paired?.server.orEmpty(),
                 doorList = doorList(sync, isOnline, hasWaitedTooLong),
+                testClock = pretendTime?.let(DisplayTime::testClock),
             )
         }
 

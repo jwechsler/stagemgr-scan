@@ -43,6 +43,8 @@
     </plurals>
     <string name="header_list_updated">List updated %s</string>
     <string name="header_no_door_list">No door list</string>
+    <!-- Development servers only: the frozen clock the server judges scans against. -->
+    <string name="test_clock">Test clock: %s</string>
 
     <!-- Result -->
     <string name="first_admitted_paper">Printed at box office</string>

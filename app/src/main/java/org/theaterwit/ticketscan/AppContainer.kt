@@ -34,6 +34,7 @@ import org.theaterwit.ticketscan.sync.WorkManagerUploadScheduler
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 
 /**
  * Builds and holds the app's long-lived objects, by hand (no DI framework). One instance,
@@ -92,6 +93,8 @@ class AppContainer(context: Context) {
     val queuedScanCount: Flow<Int> get() = scanRepository.queuedCount
 
     val lastDoorListSync: Flow<Instant?> get() = doorListRepository.lastSyncedAt
+
+    val doorListPretendTime: Flow<OffsetDateTime?> get() = doorListRepository.pretendTime
 
     fun recentScans(limit: Int = ScanRepository.RECENT_SCANS_LIMIT): Flow<List<ScanRecord>> = scanRepository.recent(limit)
 

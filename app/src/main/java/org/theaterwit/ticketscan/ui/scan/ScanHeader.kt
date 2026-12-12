@@ -51,5 +51,8 @@ fun ScanHeader(header: ScanHeaderUi, modifier: Modifier = Modifier) {
         } else {
             Text(text = stringResource(R.string.header_no_door_list), color = WarningColour, style = MaterialTheme.typography.bodyLarge)
         }
+        header.testClock?.let {
+            Text(text = stringResource(R.string.test_clock, it), color = WarningColour, style = MaterialTheme.typography.bodyLarge)
+        }
     }
 }

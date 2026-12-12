@@ -56,6 +56,11 @@ data class DoorListEntry(
 data class OfflineDoorList(
     val entries: List<DoorListEntry>,
     val admissionWindow: Duration,
+    /**
+     * The development server's frozen "now", or null for a real list. When set, the offline
+     * judge measures the admission window from it instead of the scan's real time.
+     */
+    val pretendTime: OffsetDateTime? = null,
 ) {
     private val byDigest: Map<String, DoorListEntry> = entries.associateBy { it.tokenDigest }
 
@@ -67,6 +72,7 @@ data class OfflineDoorList(
             return OfflineDoorList(
                 entries = doorList.tickets.map { DoorListEntry.fromWire(it, productions[it.performanceId]) },
                 admissionWindow = Duration.ofSeconds(doorList.admissionWindowSeconds),
+                pretendTime = WireTime.parseOrNull(doorList.pretendTime),
             )
         }
     }

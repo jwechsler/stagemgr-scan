@@ -2,9 +2,11 @@ package org.theaterwit.ticketscan.store.db
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.theaterwit.ticketscan.api.WireTime
 import org.theaterwit.ticketscan.scan.EntryStatus
 import org.theaterwit.ticketscan.scan.OfflineDoorList
 import org.theaterwit.ticketscan.scan.VerdictKind
+import org.theaterwit.ticketscan.store.DataRetention
 import org.theaterwit.ticketscan.store.DoorListRepository
 import org.theaterwit.ticketscan.store.ScanRecord
 import org.theaterwit.ticketscan.store.ScanRepository
@@ -12,10 +14,13 @@ import org.theaterwit.ticketscan.store.StoredDoorList
 import org.theaterwit.ticketscan.store.UploadState
 import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 
 class RoomDoorListRepository(private val dao: DoorListDao) : DoorListRepository {
     override val lastSyncedAt: Flow<Instant?> = dao.syncedAt().map { millis -> millis?.let(Instant::ofEpochMilli) }
+
+    override val pretendTime: Flow<OffsetDateTime?> = dao.pretendTime().map(WireTime::parseOrNull)
 
     override suspend fun replace(list: StoredDoorList) {
         dao.replace(EntityMappers.metaEntity(list), list.doorList.entries.map(EntityMappers::entryEntity))
@@ -37,8 +42,7 @@ class RoomDoorListRepository(private val dao: DoorListDao) : DoorListRepository 
         } catch (_: DateTimeParseException) {
             null
         }
-        // An unreadable date cannot be shown to be today's, so it goes too.
-        if (listDate == null || listDate.isBefore(today)) dao.deleteAll()
+        if (DataRetention.isDoorListStale(listDate, hasPretendTime = meta.pretendTime != null, today)) dao.deleteAll()
     }
 
     override suspend fun deleteAll() {

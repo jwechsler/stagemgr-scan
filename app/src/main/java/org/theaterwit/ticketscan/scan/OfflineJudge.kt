@@ -9,6 +9,9 @@ import java.util.Locale
  * Answers a scan from the stored door list when the server cannot be reached, with
  * the server's rules: a ready ticket admits only within the admission window of its
  * own performance's start, before or after. Every verdict is marked offline.
+ *
+ * A list carrying a pretend time (development servers) is judged as the server judges it:
+ * against that pretend time, not the real scan time. See [judgingInstant].
  */
 object OfflineJudge {
     /** Same shape as the server's wrong-performance message: `12/13/2026 at 7:30PM`. */
@@ -24,7 +27,7 @@ object OfflineJudge {
      * @param doorList the stored list, or null when this phone has none.
      * @param scannedHere digests this phone has already admitted while offline.
      *   Only admitted scans belong here; a digest in this set answers "already admitted".
-     * @param scannedAt when the usher scanned.
+     * @param scannedAt when the usher really scanned; the window is measured from [judgingInstant].
      */
     fun judge(code: TicketCode, doorList: OfflineDoorList?, scannedHere: Set<String>, scannedAt: Instant): ScanVerdict {
         if (doorList == null) return red(VerdictKind.SEE_BOX_OFFICE, ScanStrings.MESSAGE_NO_DOOR_LIST)
@@ -38,15 +41,19 @@ object OfflineJudge {
                 if (code.digest in scannedHere || entry.tokenDigest in scannedHere) {
                     verdict(entry, VerdictKind.ALREADY_ADMITTED, ScanStrings.MESSAGE_ALREADY_SCANNED_HERE)
                 } else {
-                    judgeReady(entry, doorList.admissionWindow, scannedAt)
+                    judgeReady(entry, doorList.admissionWindow, judgingInstant(doorList, scannedAt))
                 }
         }
     }
 
-    private fun judgeReady(entry: DoorListEntry, window: Duration, scannedAt: Instant): ScanVerdict {
+    /** The one place that decides which "now" the admission window is measured from. */
+    fun judgingInstant(doorList: OfflineDoorList, scannedAt: Instant): Instant =
+        doorList.pretendTime?.toInstant() ?: scannedAt
+
+    private fun judgeReady(entry: DoorListEntry, window: Duration, judgedAt: Instant): ScanVerdict {
         val performanceAt = entry.performanceAt
             ?: return verdict(entry, VerdictKind.SEE_BOX_OFFICE, ScanStrings.MESSAGE_UNKNOWN_PERFORMANCE_TIME)
-        val distance = Duration.between(performanceAt.toInstant(), scannedAt).abs()
+        val distance = Duration.between(performanceAt.toInstant(), judgedAt).abs()
         return if (distance <= window) {
             verdict(entry, VerdictKind.ADMITTED, ScanStrings.MESSAGE_ADMITTED)
         } else {

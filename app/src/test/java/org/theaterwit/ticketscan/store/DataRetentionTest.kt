@@ -2,8 +2,10 @@ package org.theaterwit.ticketscan.store
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.theaterwit.ticketscan.fakes.InMemoryDoorListRepository
 import org.theaterwit.ticketscan.fakes.InMemoryScanRepository
@@ -20,10 +22,10 @@ class DataRetentionTest {
     private val today = LocalDate.of(2026, 12, 12)
     private val scans = InMemoryScanRepository()
 
-    private fun doorListFor(date: LocalDate) = InMemoryDoorListRepository(
+    private fun doorListFor(date: LocalDate, pretendTime: String? = null) = InMemoryDoorListRepository(
         StoredDoorList(
             DoorListMeta(date, null, date.atStartOfDay(zone).toInstant()),
-            DoorListFixtures.doorList(DoorListFixtures.reservedTicket(DoorListFixtures.ticketCode)),
+            DoorListFixtures.doorList(DoorListFixtures.reservedTicket(DoorListFixtures.ticketCode), pretendTime = pretendTime),
         ),
     )
 
@@ -60,6 +62,46 @@ class DataRetentionTest {
         DataRetention(doorLists, scans, zone).purgeOld(today)
 
         assertNotNull(doorLists.load())
+    }
+
+    @Test
+    fun `a door list with a pretend time is kept though its date is not today`() = runTest {
+        val past = doorListFor(today.minusMonths(2), pretendTime = "2026-10-12T13:00:00-05:00")
+        val future = doorListFor(LocalDate.of(2027, 2, 17), pretendTime = "2027-02-17T13:00:00-06:00")
+
+        DataRetention(past, scans, zone).purgeOld(today)
+        DataRetention(future, scans, zone).purgeOld(today)
+
+        assertNotNull(past.load())
+        assertNotNull(future.load())
+    }
+
+    @Test
+    fun `a door list with a pretend time is still deleted on unpair`() = runTest {
+        val doorLists = doorListFor(today.minusDays(3), pretendTime = "2026-12-09T13:00:00-06:00")
+
+        doorLists.deleteAll()
+
+        assertNull(doorLists.load())
+    }
+
+    @Test
+    fun `the stale rule spares only pretend-time lists`() {
+        assertTrue(DataRetention.isDoorListStale(today.minusDays(1), hasPretendTime = false, today))
+        assertTrue("an unreadable date goes", DataRetention.isDoorListStale(null, hasPretendTime = false, today))
+        assertFalse(DataRetention.isDoorListStale(today, hasPretendTime = false, today))
+        assertFalse(DataRetention.isDoorListStale(today.minusDays(1), hasPretendTime = true, today))
+        assertFalse(DataRetention.isDoorListStale(null, hasPretendTime = true, today))
+    }
+
+    @Test
+    fun `a pretend-time list does not change scan retention`() = runTest {
+        scans.add(scan("yesterday-uploaded", at("2026-12-11T20:00:00"), UploadState.UPLOADED))
+        scans.add(scan("today-evening", at("2026-12-12T19:10:00"), UploadState.UPLOADED))
+
+        DataRetention(doorListFor(today.minusDays(5), pretendTime = "2026-12-07T13:00:00-06:00"), scans, zone).purgeOld(today)
+
+        assertEquals(setOf("today-evening"), scans.all.map { it.clientScanId }.toSet())
     }
 
     @Test

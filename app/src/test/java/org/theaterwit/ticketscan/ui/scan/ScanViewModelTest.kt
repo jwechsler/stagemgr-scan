@@ -42,6 +42,7 @@ import org.theaterwit.ticketscan.ui.result.ResultFeedback
 import org.theaterwit.ticketscan.ui.result.ResultPresenter
 import java.time.Clock
 import java.time.Instant
+import java.time.OffsetDateTime
 import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,7 +52,8 @@ class ScanViewModelTest {
     private val queued = MutableStateFlow(0)
     private val lastSync = MutableStateFlow<Instant?>(null)
     private val pairingState = MutableStateFlow<PairingState>(PairingState.Paired("Lobby phone 1", DocExamples.SERVER))
-    private val sources = ScanSources(MutableStateFlow(true), queued, lastSync, pairingState)
+    private val pretendTime = MutableStateFlow<OffsetDateTime?>(null)
+    private val sources = ScanSources(MutableStateFlow(true), queued, lastSync, pairingState, pretendTime)
 
     private class RecordingFeedback : ResultFeedback {
         val played = mutableListOf<VerdictColour>()
@@ -242,6 +244,27 @@ class ScanViewModelTest {
 
         assertEquals(3, vm.state.value.header.queuedScanCount)
         assertEquals("7:02 PM", vm.state.value.header.listUpdatedAt)
+    }
+
+    @Test
+    fun `header has no test clock without a pretend time`() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        assertNull(vm.state.value.header.testClock)
+    }
+
+    @Test
+    fun `header shows the test clock in the offset the server sent, and drops it when the list loses it`() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        // The phone's zone is Chicago; the server's offset is what the line must show.
+        pretendTime.value = OffsetDateTime.parse("2027-02-17T13:00:00-08:00")
+        runCurrent()
+        assertEquals("Wed Feb 17, 1:00 PM", vm.state.value.header.testClock)
+
+        pretendTime.value = null
+        runCurrent()
+        assertNull(vm.state.value.header.testClock)
     }
 
     @Test

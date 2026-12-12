@@ -21,6 +21,7 @@ import org.theaterwit.ticketscan.pairing.TokenCipherException
 import org.theaterwit.ticketscan.scan.EntryStatus
 import org.theaterwit.ticketscan.scan.OfflineDoorList
 import org.theaterwit.ticketscan.scan.VerdictKind
+import org.theaterwit.ticketscan.store.DataRetention
 import org.theaterwit.ticketscan.store.DoorListRepository
 import org.theaterwit.ticketscan.store.ScanRecord
 import org.theaterwit.ticketscan.store.ScanRepository
@@ -92,10 +93,13 @@ class InMemoryPairingStore(initial: StoredPairing? = null) : PairingStore {
 class InMemoryDoorListRepository(var stored: StoredDoorList? = null) : DoorListRepository {
     private val syncedAt = MutableStateFlow(stored?.meta?.syncedAt)
     override val lastSyncedAt: Flow<Instant?> = syncedAt
+    private val storedPretendTime = MutableStateFlow(stored?.doorList?.pretendTime)
+    override val pretendTime: Flow<OffsetDateTime?> = storedPretendTime
 
     override suspend fun replace(list: StoredDoorList) {
         stored = list
         syncedAt.value = list.meta.syncedAt
+        storedPretendTime.value = list.doorList.pretendTime
     }
 
     override suspend fun load(): OfflineDoorList? = stored?.doorList
@@ -109,15 +113,14 @@ class InMemoryDoorListRepository(var stored: StoredDoorList? = null) : DoorListR
     }
 
     override suspend fun purgeOld(today: LocalDate) {
-        if (stored?.meta?.date?.isBefore(today) == true) {
-            stored = null
-            syncedAt.value = null
-        }
+        val current = stored ?: return
+        if (DataRetention.isDoorListStale(current.meta.date, current.doorList.pretendTime != null, today)) deleteAll()
     }
 
     override suspend fun deleteAll() {
         stored = null
         syncedAt.value = null
+        storedPretendTime.value = null
     }
 }
 

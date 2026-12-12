@@ -11,11 +11,13 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.theaterwit.ticketscan.pairing.PairingState
 import org.theaterwit.ticketscan.sync.DoorListSyncResult
 import java.time.Instant
+import java.time.OffsetDateTime
 import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -102,6 +104,29 @@ class PairedViewModelTest {
 
         assertEquals("Lobby phone 1", vm.state.value.deviceName)
         assertEquals("https://tickets.example.org", vm.state.value.server)
+    }
+
+    @Test
+    fun `the paired screen shows the test clock only when the stored list has a pretend time`() = runTest(dispatcher) {
+        val pretendTime = MutableStateFlow<OffsetDateTime?>(null)
+        val vm = PairedViewModel(pairing, latest, online, pretendTime)
+        runCurrent()
+        assertNull(vm.state.value.testClock)
+
+        latest.value = synced(3)
+        pretendTime.value = OffsetDateTime.parse("2027-02-17T13:00:00-06:00")
+        runCurrent()
+        assertEquals(FirstDoorList.Ready(3), vm.state.value.doorList)
+        assertEquals("Wed Feb 17, 1:00 PM", vm.state.value.testClock)
+    }
+
+    @Test
+    fun `without a pretend time source there is no test clock`() = runTest(dispatcher) {
+        latest.value = synced(3)
+        val vm = PairedViewModel(pairing, latest, online)
+        runCurrent()
+
+        assertNull(vm.state.value.testClock)
     }
 
     // --- The pure rules ---

@@ -51,9 +51,15 @@ object DoorListFixtures {
         }
     """
 
-    fun doorList(vararg tickets: String, windowSeconds: Long = 5400): OfflineDoorList {
-        val json = """
+    fun doorList(vararg tickets: String, windowSeconds: Long = 5400, pretendTime: String? = null): OfflineDoorList =
+        OfflineDoorList.fromWire(ApiJson.decodeFromString(DoorList.serializer(), doorListJson(*tickets, windowSeconds = windowSeconds, pretendTime = pretendTime)))
+
+    /** The wire JSON; `pretend_time` is present only when [pretendTime] is given, as on the server. */
+    fun doorListJson(vararg tickets: String, windowSeconds: Long = 5400, pretendTime: String? = null): String {
+        val pretend = pretendTime?.let { "\"pretend_time\": \"$it\"," }.orEmpty()
+        return """
             {
+              $pretend
               "generated_at": "2026-12-12T17:00:00-06:00",
               "date": "2026-12-12",
               "admission_window_seconds": $windowSeconds,
@@ -66,6 +72,5 @@ object DoorListFixtures {
               "tickets": [${tickets.joinToString(",")}]
             }
         """
-        return OfflineDoorList.fromWire(ApiJson.decodeFromString(DoorList.serializer(), json))
     }
 }

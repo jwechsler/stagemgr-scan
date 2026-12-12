@@ -20,7 +20,14 @@ class DisplayTime(private val zone: ZoneId) {
     fun performance(at: OffsetDateTime): String = PERFORMANCE.format(at.atZoneSameInstant(zone))
 
     companion object {
+        /**
+         * "Wed Feb 17, 1:00 PM": a development server's pretend time, in the offset the server
+         * sent rather than the phone's zone, so it reads exactly as the server set it.
+         */
+        fun testClock(at: OffsetDateTime): String = TEST_CLOCK.format(at)
+
         val HOUR_MIN: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
         val PERFORMANCE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE MMM d, h:mm a", Locale.US)
+        val TEST_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE MMM d, h:mm a", Locale.US)
     }
 }

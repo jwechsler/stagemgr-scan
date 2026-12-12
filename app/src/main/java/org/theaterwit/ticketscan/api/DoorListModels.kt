@@ -11,6 +11,11 @@ data class DoorList(
     @SerialName("admission_window_seconds") val admissionWindowSeconds: Long,
     @SerialName("performances") val performances: List<DoorListPerformance> = emptyList(),
     @SerialName("tickets") val tickets: List<DoorListTicket> = emptyList(),
+    /**
+     * Development servers only: the frozen "now" the server judges scans against (ISO 8601
+     * with offset). The list's date, performances and tickets are then that day's. Absent otherwise.
+     */
+    @SerialName("pretend_time") val pretendTime: String? = null,
 )
 
 @Serializable

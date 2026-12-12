@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,6 +26,7 @@ import org.theaterwit.ticketscan.ui.result.ResultFeedback
 import org.theaterwit.ticketscan.ui.result.ResultPresenter
 import org.theaterwit.ticketscan.ui.result.ResultUiState
 import java.time.Instant
+import java.time.OffsetDateTime
 
 /** The always-visible strip at the top of the Scan screen. */
 data class ScanHeaderUi(
@@ -33,6 +35,8 @@ data class ScanHeaderUi(
     /** "7:02 PM", or null when the phone has no door list (shown as a warning). */
     val listUpdatedAt: String? = null,
     val deviceName: String? = null,
+    /** "Wed Feb 17, 1:00 PM" when the stored door list has a development pretend time; else null. */
+    val testClock: String? = null,
 )
 
 data class ScanUiState(
@@ -59,6 +63,8 @@ data class ScanSources(
     val queuedScanCount: Flow<Int>,
     val lastDoorListSync: Flow<Instant?>,
     val pairingState: Flow<PairingState>,
+    /** The stored door list's pretend time (development servers only). */
+    val doorListPretendTime: Flow<OffsetDateTime?> = flowOf(null),
 )
 
 /**
@@ -82,12 +88,14 @@ class ScanViewModel(
         sources.queuedScanCount,
         sources.lastDoorListSync,
         sources.pairingState,
-    ) { isOnline, queued, lastSync, pairing ->
+        sources.doorListPretendTime,
+    ) { isOnline, queued, lastSync, pairing, pretendTime ->
         ScanHeaderUi(
             isOnline = isOnline,
             queuedScanCount = queued,
             listUpdatedAt = lastSync?.let(time::clock),
             deviceName = (pairing as? PairingState.Paired)?.deviceName,
+            testClock = pretendTime?.let(DisplayTime::testClock),
         )
     }
 

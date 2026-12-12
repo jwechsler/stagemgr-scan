@@ -27,6 +27,9 @@ interface DoorListRepository {
     /** When the list was last downloaded, or null when the phone has none. */
     val lastSyncedAt: Flow<Instant?>
 
+    /** The stored list's pretend time (development servers only), or null for a real list or none. */
+    val pretendTime: Flow<OffsetDateTime?>
+
     /** Swaps the stored list for [list] in one transaction. */
     suspend fun replace(list: StoredDoorList)
 
@@ -36,7 +39,7 @@ interface DoorListRepository {
     /** Marks an entry used, so a later offline scan of that code is yellow. No-op when absent. */
     suspend fun markUsed(tokenDigest: String)
 
-    /** Deletes the list when it is for a day before [today]. */
+    /** Deletes the list when [DataRetention.isDoorListStale] says so. */
     suspend fun purgeOld(today: LocalDate)
 
     /** Deletes the list whatever its date: the phone is no longer paired, so it may not keep patron names. */

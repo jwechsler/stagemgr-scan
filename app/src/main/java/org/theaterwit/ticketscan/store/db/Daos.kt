@@ -12,6 +12,9 @@ abstract class DoorListDao {
     @Query("SELECT synced_at FROM door_list_meta WHERE id = ${DoorListMetaEntity.SINGLE_ROW_ID}")
     abstract fun syncedAt(): Flow<Long?>
 
+    @Query("SELECT pretend_time FROM door_list_meta WHERE id = ${DoorListMetaEntity.SINGLE_ROW_ID}")
+    abstract fun pretendTime(): Flow<String?>
+
     @Query("SELECT * FROM door_list_meta WHERE id = ${DoorListMetaEntity.SINGLE_ROW_ID}")
     abstract suspend fun meta(): DoorListMetaEntity?
 

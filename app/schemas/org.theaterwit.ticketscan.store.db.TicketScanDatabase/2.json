@@ -1,0 +1,242 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "59f6b9dc9abae9ebc2205441a34b0291",
+    "entities": [
+      {
+        "tableName": "door_list_meta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `date` TEXT NOT NULL, `generated_at` TEXT, `admission_window_seconds` INTEGER NOT NULL, `synced_at` INTEGER NOT NULL, `pretend_time` TEXT, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "generatedAt",
+            "columnName": "generated_at",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "admissionWindowSeconds",
+            "columnName": "admission_window_seconds",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "syncedAt",
+            "columnName": "synced_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pretendTime",
+            "columnName": "pretend_time",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "door_list_entries",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`token_digest` TEXT NOT NULL, `order_id` INTEGER NOT NULL, `performance_id` INTEGER NOT NULL, `performance_at` TEXT, `holder_name` TEXT, `seating` TEXT, `seats` TEXT, `ticket_count` INTEGER, `status` TEXT NOT NULL, `production` TEXT, PRIMARY KEY(`token_digest`))",
+        "fields": [
+          {
+            "fieldPath": "tokenDigest",
+            "columnName": "token_digest",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "orderId",
+            "columnName": "order_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "performanceId",
+            "columnName": "performance_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "performanceAt",
+            "columnName": "performance_at",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "holderName",
+            "columnName": "holder_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "seating",
+            "columnName": "seating",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "seatsJson",
+            "columnName": "seats",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "ticketCount",
+            "columnName": "ticket_count",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "production",
+            "columnName": "production",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "token_digest"
+          ]
+        }
+      },
+      {
+        "tableName": "scans",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`client_scan_id` TEXT NOT NULL, `scanned_at` INTEGER NOT NULL, `token_digest` TEXT NOT NULL, `ticket_token` TEXT, `verdict_kind` TEXT NOT NULL, `headline` TEXT NOT NULL, `message` TEXT NOT NULL, `holder_name` TEXT, `seats_line` TEXT, `production` TEXT, `was_offline` INTEGER NOT NULL, `upload_state` TEXT NOT NULL, `server_result` TEXT, `server_message` TEXT, `is_conflict` INTEGER NOT NULL, PRIMARY KEY(`client_scan_id`))",
+        "fields": [
+          {
+            "fieldPath": "clientScanId",
+            "columnName": "client_scan_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scannedAt",
+            "columnName": "scanned_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tokenDigest",
+            "columnName": "token_digest",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ticketToken",
+            "columnName": "ticket_token",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "verdictKind",
+            "columnName": "verdict_kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "headline",
+            "columnName": "headline",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "message",
+            "columnName": "message",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "holderName",
+            "columnName": "holder_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "seatsLine",
+            "columnName": "seats_line",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "production",
+            "columnName": "production",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "wasOffline",
+            "columnName": "was_offline",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uploadState",
+            "columnName": "upload_state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "serverResult",
+            "columnName": "server_result",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "serverMessage",
+            "columnName": "server_message",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isConflict",
+            "columnName": "is_conflict",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "client_scan_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_scans_upload_state_scanned_at",
+            "unique": false,
+            "columnNames": [
+              "upload_state",
+              "scanned_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_scans_upload_state_scanned_at` ON `${TABLE_NAME}` (`upload_state`, `scanned_at`)"
+          },
+          {
+            "name": "index_scans_scanned_at",
+            "unique": false,
+            "columnNames": [
+              "scanned_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_scans_scanned_at` ON `${TABLE_NAME}` (`scanned_at`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '59f6b9dc9abae9ebc2205441a34b0291')"
+    ]
+  }
+}
