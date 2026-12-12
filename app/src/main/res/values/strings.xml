@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Ticket Scan</string>
+    <string name="not_paired">Not paired</string>
+</resources>
