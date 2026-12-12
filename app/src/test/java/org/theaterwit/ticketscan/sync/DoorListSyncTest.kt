@@ -118,4 +118,21 @@ class DoorListSyncTest {
         assertFalse(result.isRetryable)
         assertNotNull(doorLists.load()!!.find(oldCode.digest))
     }
+
+    @Test
+    fun `latestResult starts null, holds each sync result and is null again after forgetLatestResult`() = runTest {
+        assertNull(sync.latestResult.value)
+
+        client.doorListAnswer = ApiResult.Unreachable(IOException("timeout"))
+        val first = sync.sync()
+        assertSame(first, sync.latestResult.value)
+
+        client.doorListAnswer = ApiResult.Success(newList)
+        val second = sync.sync()
+        assertEquals(second, sync.latestResult.value)
+        assertTrue(second is DoorListSyncResult.Synced)
+
+        sync.forgetLatestResult()
+        assertNull(sync.latestResult.value)
+    }
 }

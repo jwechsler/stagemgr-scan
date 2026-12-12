@@ -1,13 +1,11 @@
 package org.theaterwit.ticketscan
 
 import android.content.Context
-import android.util.Log
 import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import org.theaterwit.ticketscan.api.ScannerApi
@@ -29,6 +27,7 @@ import org.theaterwit.ticketscan.store.db.RoomScanRepository
 import org.theaterwit.ticketscan.store.db.TicketScanDatabase
 import org.theaterwit.ticketscan.sync.BackgroundSync
 import org.theaterwit.ticketscan.sync.DoorListSync
+import org.theaterwit.ticketscan.sync.PairingReactions
 import org.theaterwit.ticketscan.sync.QueueUploader
 import org.theaterwit.ticketscan.sync.UploadScheduler
 import org.theaterwit.ticketscan.sync.WorkManagerUploadScheduler
@@ -44,7 +43,7 @@ class AppContainer(context: Context) {
     private val appContext = context.applicationContext
     val clock: Clock = Clock.systemDefaultZone()
 
-    /** Work that outlives any screen (purging, reacting to pairing changes). */
+    /** Work that outlives any screen (purging, reacting to pairing changes: see [PairingReactions]). */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val pairingStore: PairingStore = EncryptedPairingStore(
@@ -99,39 +98,10 @@ class AppContainer(context: Context) {
     /** Called once from [TicketScanApplication.onCreate]. */
     fun start() {
         appScope.launch { retention.purgeOld(LocalDate.now(clock)) }
-        appScope.launch {
-            // Paired: download the list now and keep it fresh. Unpaired: stop refreshing.
-            pairingStore.state.distinctUntilChangedBy { it is PairingState.Paired }.collect { state ->
-                // Before any new download is requested, so the Paired screen only sees this pairing's.
-                doorListSync.forgetLatestResult()
-                if (state is PairingState.Paired) {
-                    scheduler.startPeriodicRefresh()
-                    scheduler.requestUpload()
-                } else {
-                    scheduler.stopPeriodicRefresh()
-                    forgetDoorList()
-                }
-            }
-        }
-    }
-
-    /**
-     * The one place an unpaired phone loses its door list, whoever cleared the pairing: the usher
-     * in Settings, or a 401 seen by a scan, an upload or a door list sync (each calls
-     * [PairingStore.clear]). Also runs at start when the phone is not paired, which sweeps up a
-     * list left by a pairing lost while the app was not running. Queued scans are kept so they
-     * upload after the phone is paired again.
-     */
-    private suspend fun forgetDoorList() {
-        try {
-            doorListRepository.deleteAll()
-        } catch (e: android.database.SQLException) {
-            Log.e(LOG_TAG, "Could not delete the door list after unpairing", e)
-        }
+        PairingReactions(pairingStore.state, doorListRepository, doorListSync, scheduler, appScope).start()
     }
 
     private companion object {
-        const val LOG_TAG = "TicketScan"
         const val PAIRING_PREFS = "pairing"
     }
 }

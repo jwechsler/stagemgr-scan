@@ -49,6 +49,14 @@ class ScreenLogicTest {
         assertEquals(NavState(Destination.SCAN), Navigator.initial(paired))
     }
 
+    @Test
+    fun `the Paired confirmation stays put while paired, ignores Start scanning elsewhere, and Back leaves the app`() {
+        assertEquals(NavState(Destination.PAIRED), Navigator.onPairingChanged(NavState(Destination.PAIRED), paired))
+        assertEquals(NavState(Destination.SCAN), Navigator.startScanning(NavState(Destination.SCAN)))
+        assertEquals(NavState(Destination.PAIR, true), Navigator.startScanning(NavState(Destination.PAIR, true)))
+        assertNull(Navigator.back(NavState(Destination.PAIRED)))
+    }
+
     // --- ScanGate ---
 
     @Test

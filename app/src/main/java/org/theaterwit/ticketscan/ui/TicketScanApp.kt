@@ -66,7 +66,7 @@ private fun PairRoute(container: AppContainer, showUnpairedNotice: Boolean) {
 @Composable
 private fun PairedRoute(container: AppContainer, onStartScanning: () -> Unit) {
     val vm: PairedViewModel = viewModel {
-        PairedViewModel(container.pairingState, container.doorListSync.latestResult)
+        PairedViewModel(container.pairingState, container.doorListSync.latestResult, container.connectivity.isOnline)
     }
     val state by vm.state.collectAsStateWithLifecycle()
     PairedScreen(state = state, onStartScanning = onStartScanning)
