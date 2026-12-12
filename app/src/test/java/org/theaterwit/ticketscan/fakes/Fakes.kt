@@ -13,8 +13,11 @@ import org.theaterwit.ticketscan.api.ScanRequest
 import org.theaterwit.ticketscan.api.ScannerClient
 import org.theaterwit.ticketscan.api.StatusResponse
 import org.theaterwit.ticketscan.pairing.PairingState
+import org.theaterwit.ticketscan.pairing.KeyValueStorage
 import org.theaterwit.ticketscan.pairing.PairingStore
 import org.theaterwit.ticketscan.pairing.StoredPairing
+import org.theaterwit.ticketscan.pairing.TokenCipher
+import org.theaterwit.ticketscan.pairing.TokenCipherException
 import org.theaterwit.ticketscan.scan.EntryStatus
 import org.theaterwit.ticketscan.scan.OfflineDoorList
 import org.theaterwit.ticketscan.scan.VerdictKind
@@ -24,9 +27,12 @@ import org.theaterwit.ticketscan.store.ScanRepository
 import org.theaterwit.ticketscan.store.StoredDoorList
 import org.theaterwit.ticketscan.store.UploadState
 import org.theaterwit.ticketscan.sync.UploadScheduler
+import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import java.time.ZoneId
 
 /** A scanner API whose answers the test sets; records what was sent. */
 class FakeScannerClient : ScannerClient {
@@ -36,8 +42,13 @@ class FakeScannerClient : ScannerClient {
     var doorListAnswer: ApiResult<DoorList> = ApiResult.Malformed("unset")
     val scansSent = mutableListOf<ScanRequest>()
     val batchesSent = mutableListOf<List<ScanRequest>>()
+    var pairCalls = 0
+    var doorListCalls = 0
 
-    override suspend fun pair(serverBaseUrl: String, pairingToken: String) = pairAnswer
+    override suspend fun pair(serverBaseUrl: String, pairingToken: String): ApiResult<PairingResponse> {
+        pairCalls++
+        return pairAnswer
+    }
 
     override suspend fun status(): ApiResult<StatusResponse> = ApiResult.Malformed("unset")
 
@@ -51,7 +62,10 @@ class FakeScannerClient : ScannerClient {
         return batchAnswer(items)
     }
 
-    override suspend fun doorList() = doorListAnswer
+    override suspend fun doorList(): ApiResult<DoorList> {
+        doorListCalls++
+        return doorListAnswer
+    }
 }
 
 class InMemoryPairingStore(initial: StoredPairing? = null) : PairingStore {
@@ -158,5 +172,57 @@ class RecordingScheduler : UploadScheduler {
 
     override fun stopPeriodicRefresh() {
         periodicRunning = false
+    }
+}
+
+/** A clock the test moves by hand. */
+class MutableClock(var now: Instant, private val zone: ZoneId) : Clock() {
+    override fun getZone(): ZoneId = zone
+
+    override fun withZone(zone: ZoneId): Clock = MutableClock(now, zone)
+
+    override fun instant(): Instant = now
+
+    fun advance(by: Duration) {
+        now = now.plus(by)
+    }
+}
+
+/** SharedPreferences stand-in: a plain map. */
+class InMemoryKeyValueStorage : KeyValueStorage {
+    val values = mutableMapOf<String, Any>()
+
+    override fun getString(key: String): String? = values[key] as? String
+
+    override fun getLong(key: String): Long? = values[key] as? Long
+
+    override fun putAll(values: Map<String, Any?>) {
+        values.forEach { (key, value) -> if (value == null) this.values.remove(key) else this.values[key] = value }
+    }
+
+    override fun clear() {
+        values.clear()
+    }
+}
+
+/** Reversible stand-in for the Keystore cipher; [failDecrypt] simulates a lost key. */
+class FakeTokenCipher : TokenCipher {
+    var failDecrypt = false
+    var encryptCalls = 0
+    var decryptCalls = 0
+
+    override fun encrypt(plainText: String): String {
+        encryptCalls++
+        return PREFIX + plainText.reversed()
+    }
+
+    override fun decrypt(cipherText: String): String {
+        decryptCalls++
+        if (failDecrypt || !cipherText.startsWith(PREFIX)) throw TokenCipherException("cannot decrypt")
+        return cipherText.removePrefix(PREFIX).reversed()
+    }
+
+    private companion object {
+        const val PREFIX = "enc:"
     }
 }
