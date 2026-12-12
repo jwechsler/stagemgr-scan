@@ -1,0 +1,21 @@
+# Secrets and local machine settings: never commit
+.env
+local.properties
+*.jks
+*.keystore
+keystore.properties
+
+# Build output
+.gradle/
+build/
+**/build/
+captures/
+.cxx/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+.kotlin/
