@@ -66,7 +66,7 @@
     <string name="upload_refused_because">Refused: %s</string>
 
     <!-- Settings -->
-    <string name="settings_server">Server address</string>
+    <string name="settings_server">Stagemgr address</string>
     <string name="settings_device_name">Device name</string>
     <string name="settings_app_version">App version</string>
     <string name="settings_upload_now">Upload now</string>
