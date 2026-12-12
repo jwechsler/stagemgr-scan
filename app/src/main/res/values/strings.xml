@@ -1,4 +1,79 @@
 <resources>
     <string name="app_name">Ticket Scan</string>
-    <string name="not_paired">Not paired</string>
+
+    <!-- Shared -->
+    <string name="try_again">Try again</string>
+    <string name="cancel">Cancel</string>
+    <string name="recent_scans">Recent scans</string>
+    <string name="settings">Settings</string>
+    <string name="back_to_scanning">Back to scanning</string>
+
+    <!-- Camera -->
+    <string name="camera_failed">The camera could not start. Close the app and open it again.</string>
+    <string name="camera_permission_explain">This app uses the camera to read the codes on tickets. Nothing is recorded or stored.</string>
+    <string name="camera_permission_allow">Allow the camera</string>
+    <string name="camera_permission_blocked">The camera is switched off for this app. To switch it on: tap Open Settings, then Permissions, then Camera, then Allow only while using the app. Then come back here.</string>
+    <string name="camera_permission_open_settings">Open Settings</string>
+    <string name="torch_on">Turn light on</string>
+    <string name="torch_off">Turn light off</string>
+
+    <!-- Pair screen -->
+    <string name="pair_instruction">Scan the pairing code shown on the Scanner devices page</string>
+    <string name="pair_in_progress">Pairing…</string>
+    <string name="pair_unpaired_notice">This phone is no longer paired. Ask an administrator for a new pairing code.</string>
+
+    <!-- Scan screen header -->
+    <string name="header_online">Online</string>
+    <string name="header_offline">Offline</string>
+    <plurals name="header_waiting">
+        <item quantity="one">%d waiting to upload</item>
+        <item quantity="other">%d waiting to upload</item>
+    </plurals>
+    <string name="header_list_updated">List updated %s</string>
+    <string name="header_no_door_list">No door list</string>
+
+    <!-- Result -->
+    <string name="first_admitted_paper">Printed at box office</string>
+    <string name="first_admitted_scanned_at_by">Scanned %1$s, %2$s</string>
+    <string name="first_admitted_scanned_at">Scanned %s</string>
+    <string name="first_admitted_scanned_by">Scanned on %s</string>
+    <plurals name="result_offline">
+        <item quantity="one">Offline · will upload (%d waiting)</item>
+        <item quantity="other">Offline · will upload (%d waiting)</item>
+    </plurals>
+    <string name="result_tap_to_continue">Tap anywhere to continue</string>
+
+    <!-- Recent scans -->
+    <string name="recent_none">No scans yet.</string>
+    <string name="upload_waiting">Waiting to upload</string>
+    <string name="upload_done">Uploaded</string>
+    <string name="upload_disagreed">Server disagreed: %s</string>
+    <string name="upload_refused">Refused by the server</string>
+    <string name="upload_refused_because">Refused: %s</string>
+
+    <!-- Settings -->
+    <string name="settings_server">Server address</string>
+    <string name="settings_device_name">Device name</string>
+    <string name="settings_app_version">App version</string>
+    <string name="settings_upload_now">Upload now</string>
+    <string name="settings_refresh_door_list">Refresh door list</string>
+    <string name="settings_unpair">Unpair this phone</string>
+    <string name="settings_storage_failed">Something went wrong on this phone. Close the app and open it again.</string>
+    <string name="upload_summary">Uploaded %1$d. Server disagreed on %2$d. Still waiting: %3$d.</string>
+    <string name="upload_failed_unpaired">The server no longer accepts this phone. Pair it again.</string>
+    <string name="upload_failed_unreachable">Cannot reach the server. Still waiting: %d.</string>
+    <string name="upload_failed_busy">The server is busy. It will be tried again. Still waiting: %d.</string>
+    <string name="upload_failed_rejected">The server refused the upload. Still waiting: %d. Ask an administrator.</string>
+    <plurals name="door_list_synced">
+        <item quantity="one">Door list updated: %d entry.</item>
+        <item quantity="other">Door list updated: %d entries.</item>
+    </plurals>
+    <string name="door_list_unreachable">Cannot reach the server to update the door list.</string>
+    <string name="unpair_confirm_title">Unpair this phone?</string>
+    <string name="unpair_confirm_body">The phone will stop scanning and delete its door list. To use it again, scan a new pairing code.</string>
+    <plurals name="unpair_confirm_waiting">
+        <item quantity="one">%d scan has not been uploaded yet. It stays on the phone and uploads after the phone is paired again.</item>
+        <item quantity="other">%d scans have not been uploaded yet. They stay on the phone and upload after the phone is paired again.</item>
+    </plurals>
+    <string name="unpair_confirm_yes">Unpair</string>
 </resources>

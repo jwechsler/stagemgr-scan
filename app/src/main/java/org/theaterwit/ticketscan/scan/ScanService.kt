@@ -35,12 +35,15 @@ class ScanService(
     private val scans: ScanRepository,
     private val scheduler: UploadScheduler,
     private val clock: Clock,
+    /** False when the phone has no network at all: judge from the door list at once instead of waiting out the timeout. */
+    private val isOnline: () -> Boolean = { true },
     private val newScanId: () -> String = { UUID.randomUUID().toString() },
 ) {
     suspend fun scan(scannedText: String): ScanFlowResult {
         val code = TicketCode.parse(scannedText) ?: return ScanFlowResult.Verdict(ScanVerdict.notATicketCode())
         val scanId = newScanId()
         val scannedAt = OffsetDateTime.now(clock)
+        if (!isOnline()) return answerOffline(code, scanId, scannedAt)
         return when (val answer = client.scan(code.token, scanId, scannedAt)) {
             is ApiResult.Success -> answeredLive(code, scanId, scannedAt, OutcomeMapper.toVerdict(answer.value))
             is ApiResult.Unauthorized -> {

@@ -40,6 +40,10 @@ class RoomDoorListRepository(private val dao: DoorListDao) : DoorListRepository 
         // An unreadable date cannot be shown to be today's, so it goes too.
         if (listDate == null || listDate.isBefore(today)) dao.deleteAll()
     }
+
+    override suspend fun deleteAll() {
+        dao.deleteAll()
+    }
 }
 
 class RoomScanRepository(private val dao: ScanDao) : ScanRepository {

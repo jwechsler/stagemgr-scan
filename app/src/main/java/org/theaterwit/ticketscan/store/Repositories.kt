@@ -38,6 +38,9 @@ interface DoorListRepository {
 
     /** Deletes the list when it is for a day before [today]. */
     suspend fun purgeOld(today: LocalDate)
+
+    /** Deletes the list whatever its date: the phone is no longer paired, so it may not keep patron names. */
+    suspend fun deleteAll()
 }
 
 /** Every scan this phone makes: the upload queue and Recent scans. */

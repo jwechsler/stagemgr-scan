@@ -16,4 +16,6 @@ project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$project_root"
 
 ./gradlew :app:installDebug
+# The phone's localhost:8080 reaches the Mac's development server over the USB cable.
+"$ADB" reverse tcp:8080 tcp:8080
 "$ADB" shell am start -n "${APP_ID}/${ACTIVITY}"

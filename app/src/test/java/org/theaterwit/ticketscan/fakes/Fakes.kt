@@ -100,6 +100,11 @@ class InMemoryDoorListRepository(var stored: StoredDoorList? = null) : DoorListR
             syncedAt.value = null
         }
     }
+
+    override suspend fun deleteAll() {
+        stored = null
+        syncedAt.value = null
+    }
 }
 
 class InMemoryScanRepository : ScanRepository {

@@ -32,6 +32,12 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // android.util.Log and friends return defaults in JVM unit tests instead of throwing,
+    // so ViewModels that log an error path can be tested without an emulator.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 // Room writes each schema version here as JSON; the files are committed so migrations can be checked.
@@ -49,6 +55,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -64,6 +72,11 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.work.runtime.ktx)
+
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.compose)
+    implementation(libs.mlkit.barcode.scanning)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

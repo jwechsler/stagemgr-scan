@@ -1,6 +1,7 @@
 package org.theaterwit.ticketscan
 
 import android.content.Context
+import android.util.Log
 import androidx.work.WorkManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -10,6 +11,8 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import org.theaterwit.ticketscan.api.ScannerApi
+import org.theaterwit.ticketscan.net.AndroidConnectivityMonitor
+import org.theaterwit.ticketscan.net.ConnectivityMonitor
 import org.theaterwit.ticketscan.pairing.EncryptedPairingStore
 import org.theaterwit.ticketscan.pairing.KeystoreTokenCipher
 import org.theaterwit.ticketscan.pairing.PairingService
@@ -39,7 +42,7 @@ import java.time.LocalDate
  */
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
-    private val clock: Clock = Clock.systemDefaultZone()
+    val clock: Clock = Clock.systemDefaultZone()
 
     /** Work that outlives any screen (purging, reacting to pairing changes). */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -59,12 +62,22 @@ class AppContainer(context: Context) {
     private val scanRepository: ScanRepository by lazy { RoomScanRepository(database.scanDao()) }
     private val retention: DataRetention by lazy { DataRetention(doorListRepository, scanRepository, clock.zone) }
 
+    val connectivity: ConnectivityMonitor by lazy { AndroidConnectivityMonitor(appContext) }
+
     val scheduler: UploadScheduler by lazy { WorkManagerUploadScheduler(WorkManager.getInstance(appContext)) }
 
     val pairingService: PairingService by lazy { PairingService(api, pairingStore) }
 
     val scanService: ScanService by lazy {
-        ScanService(api, pairingStore, doorListRepository, scanRepository, scheduler, clock)
+        ScanService(
+            api,
+            pairingStore,
+            doorListRepository,
+            scanRepository,
+            scheduler,
+            clock,
+            isOnline = { connectivity.isOnline.value },
+        )
     }
 
     val doorListSync: DoorListSync by lazy { DoorListSync(api, pairingStore, doorListRepository, retention, clock) }
@@ -94,12 +107,29 @@ class AppContainer(context: Context) {
                     scheduler.requestUpload()
                 } else {
                     scheduler.stopPeriodicRefresh()
+                    forgetDoorList()
                 }
             }
         }
     }
 
+    /**
+     * The one place an unpaired phone loses its door list, whoever cleared the pairing: the usher
+     * in Settings, or a 401 seen by a scan, an upload or a door list sync (each calls
+     * [PairingStore.clear]). Also runs at start when the phone is not paired, which sweeps up a
+     * list left by a pairing lost while the app was not running. Queued scans are kept so they
+     * upload after the phone is paired again.
+     */
+    private suspend fun forgetDoorList() {
+        try {
+            doorListRepository.deleteAll()
+        } catch (e: android.database.SQLException) {
+            Log.e(LOG_TAG, "Could not delete the door list after unpairing", e)
+        }
+    }
+
     private companion object {
+        const val LOG_TAG = "TicketScan"
         const val PAIRING_PREFS = "pairing"
     }
 }
