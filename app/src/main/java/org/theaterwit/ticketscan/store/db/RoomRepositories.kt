@@ -1,0 +1,74 @@
+package org.theaterwit.ticketscan.store.db
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import org.theaterwit.ticketscan.scan.EntryStatus
+import org.theaterwit.ticketscan.scan.OfflineDoorList
+import org.theaterwit.ticketscan.scan.VerdictKind
+import org.theaterwit.ticketscan.store.DoorListRepository
+import org.theaterwit.ticketscan.store.ScanRecord
+import org.theaterwit.ticketscan.store.ScanRepository
+import org.theaterwit.ticketscan.store.StoredDoorList
+import org.theaterwit.ticketscan.store.UploadState
+import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+
+class RoomDoorListRepository(private val dao: DoorListDao) : DoorListRepository {
+    override val lastSyncedAt: Flow<Instant?> = dao.syncedAt().map { millis -> millis?.let(Instant::ofEpochMilli) }
+
+    override suspend fun replace(list: StoredDoorList) {
+        dao.replace(EntityMappers.metaEntity(list), list.doorList.entries.map(EntityMappers::entryEntity))
+    }
+
+    override suspend fun load(): OfflineDoorList? {
+        val meta = dao.meta() ?: return null
+        return EntityMappers.offlineDoorList(meta, dao.entries())
+    }
+
+    override suspend fun markUsed(tokenDigest: String) {
+        dao.setStatus(tokenDigest.lowercase(), EntryStatus.USED.name)
+    }
+
+    override suspend fun purgeOld(today: LocalDate) {
+        val meta = dao.meta() ?: return
+        val listDate = try {
+            LocalDate.parse(meta.date)
+        } catch (_: DateTimeParseException) {
+            null
+        }
+        // An unreadable date cannot be shown to be today's, so it goes too.
+        if (listDate == null || listDate.isBefore(today)) dao.deleteAll()
+    }
+}
+
+class RoomScanRepository(private val dao: ScanDao) : ScanRepository {
+    override val queuedCount: Flow<Int> = dao.countInState(UploadState.QUEUED.name)
+
+    override fun recent(limit: Int): Flow<List<ScanRecord>> =
+        dao.recent(limit).map { rows -> rows.map(EntityMappers::scanRecord) }
+
+    override suspend fun add(record: ScanRecord) {
+        dao.insert(EntityMappers.scanEntity(record))
+    }
+
+    override suspend fun oldestQueued(limit: Int): List<ScanRecord> =
+        dao.oldestInState(UploadState.QUEUED.name, limit).map(EntityMappers::scanRecord)
+
+    override suspend fun queuedCountNow(): Int = dao.countInStateNow(UploadState.QUEUED.name)
+
+    override suspend fun markUploaded(clientScanId: String, serverResult: String, serverMessage: String?, isConflict: Boolean) {
+        dao.recordAnswer(clientScanId, UploadState.UPLOADED.name, serverResult, serverMessage, isConflict)
+    }
+
+    override suspend fun markRefused(clientScanId: String, serverMessage: String?) {
+        dao.recordAnswer(clientScanId, UploadState.REFUSED.name, null, serverMessage, isConflict = false)
+    }
+
+    override suspend fun offlineAdmittedDigests(): Set<String> =
+        dao.offlineDigestsWithVerdict(VerdictKind.ADMITTED.name).toSet()
+
+    override suspend fun purgeBefore(cutoff: Instant) {
+        dao.deleteBefore(cutoff.toEpochMilli(), UploadState.QUEUED.name)
+    }
+}

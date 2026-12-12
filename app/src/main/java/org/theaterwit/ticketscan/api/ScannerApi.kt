@@ -27,9 +27,9 @@ class ScannerApi(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val client: OkHttpClient = ScannerHttp.liveClient(),
     private val backgroundClient: OkHttpClient = ScannerHttp.backgroundClient(client),
-) {
+) : ScannerClient {
     /** Trades a one-time pairing code for a device token, at the server named in the pairing QR. */
-    suspend fun pair(serverBaseUrl: String, pairingToken: String): ApiResult<PairingResponse> {
+    override suspend fun pair(serverBaseUrl: String, pairingToken: String): ApiResult<PairingResponse> {
         val request = Request.Builder()
             .url(ApiEndpoints.resolve(serverBaseUrl, ApiEndpoints.PAIRING))
             .post(jsonBody(PairingRequest.serializer(), PairingRequest(pairingToken)))
@@ -38,11 +38,11 @@ class ScannerApi(
     }
 
     /** Checks the token and the connection. */
-    suspend fun status(): ApiResult<StatusResponse> =
+    override suspend fun status(): ApiResult<StatusResponse> =
         authorized(client, ApiEndpoints.STATUS, null, StatusResponse.serializer())
 
     /** One live scan. [ticketToken] is the scanned text: the ticket URL or the bare token. */
-    suspend fun scan(ticketToken: String, clientScanId: String, scannedAt: OffsetDateTime): ApiResult<ScanOutcome> {
+    override suspend fun scan(ticketToken: String, clientScanId: String, scannedAt: OffsetDateTime): ApiResult<ScanOutcome> {
         val body = ScanRequest(ticketToken, clientScanId, WireTime.format(scannedAt))
         return authorized(client, ApiEndpoints.SCANS, jsonBody(ScanRequest.serializer(), body), ScanOutcome.serializer())
     }
@@ -51,7 +51,7 @@ class ScannerApi(
      * Uploads part of the offline queue: at most [MAX_BATCH_SIZE] items, answered in order.
      * Sending the same `client_scan_id` again is safe; the server returns the stored outcome.
      */
-    suspend fun uploadBatch(items: List<ScanRequest>): ApiResult<List<BatchItemResult>> {
+    override suspend fun uploadBatch(items: List<ScanRequest>): ApiResult<List<BatchItemResult>> {
         require(items.size <= MAX_BATCH_SIZE) { "A batch holds at most $MAX_BATCH_SIZE scans, got ${items.size}" }
         if (items.isEmpty()) return ApiResult.Success(emptyList())
         val request = authorizedRequest(ApiEndpoints.SCANS_BATCH, jsonBody(BatchRequest.serializer(), BatchRequest(items)))
@@ -60,7 +60,7 @@ class ScannerApi(
     }
 
     /** Today's tickets, for answering offline. */
-    suspend fun doorList(): ApiResult<DoorList> =
+    override suspend fun doorList(): ApiResult<DoorList> =
         authorized(backgroundClient, ApiEndpoints.DOOR_LIST, null, DoorList.serializer())
 
     private suspend fun <T> authorized(

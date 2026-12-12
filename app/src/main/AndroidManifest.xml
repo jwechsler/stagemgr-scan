@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Talk to the stagemgr scanner API, and let WorkManager wait for a connection. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!--
+        allowBackup="false" keeps the app's data out of backups on older Android;
+        dataExtractionRules does the same for cloud backup and phone-to-phone transfer
+        on Android 12 and later. The database holds patron names and the pairing holds
+        the device token, so neither may leave the phone.
+    -->
     <application
+        android:name=".TicketScanApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
