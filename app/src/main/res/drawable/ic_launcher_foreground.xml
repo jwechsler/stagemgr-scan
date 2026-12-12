@@ -1,19 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon foreground: QR code corner squares, white, centred in the adaptive icon's safe zone. -->
+<!--
+  Launcher icon foreground: gold ticket code under red stage curtains, a gold valance and stage line.
+  Converted from docs/icon/launcher-icon.svg (its background rect is @color/ic_launcher_background).
+  The group scales the 108 artwork to 72dp so the adaptive icon's visible window shows all of it.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M30,30h18v18h-18z M33,33v12h12v-12z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M35,35h8v8h-8z" />
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M60,30h18v18h-18z M63,33v12h12v-12z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M65,35h8v8h-8z" />
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M30,60h18v18h-18z M33,63v12h12v-12z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M35,65h8v8h-8z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M62,62h5v5h-5z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M70,62h5v5h-5z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M66,68h5v5h-5z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M74,72h5v5h-5z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M62,74h5v5h-5z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.6667"
+        android:scaleY="0.6667">
+        <!-- Code pattern -->
+        <path
+            android:fillColor="#FDE68A"
+            android:pathData="M36,45h15v3h-15z M57,45h15v3h-15z M36,48h3v3h-3z M48,48h3v3h-3z M57,48h3v3h-3z M69,48h3v3h-3z M36,51h3v3h-3z M42,51h3v3h-3z M48,51h3v3h-3z M57,51h3v3h-3z M63,51h3v3h-3z M69,51h3v3h-3z M36,54h3v3h-3z M48,54h3v3h-3z M57,54h3v3h-3z M69,54h3v3h-3z M36,57h15v3h-15z M57,57h15v3h-15z M54,63h6v3h-6z M66,63h3v3h-3z M36,66h15v3h-15z M54,66h6v3h-6z M63,66h9v3h-9z M36,69h3v3h-3z M48,69h3v3h-3z M66,69h6v3h-6z M36,72h3v3h-3z M42,72h3v3h-3z M48,72h3v3h-3z M54,72h3v3h-3z M66,72h6v3h-6z M36,75h3v3h-3z M48,75h3v3h-3z M57,75h6v3h-6z M66,75h6v3h-6z M36,78h15v3h-15z M54,78h18v3h-18z" />
+        <!-- Curtains -->
+        <path
+            android:fillColor="#B91C1C"
+            android:pathData="M14,18h31c0,20 -13.95,36 -31,44z" />
+        <path
+            android:fillColor="#B91C1C"
+            android:pathData="M94,18h-31c0,20 13.95,36 31,44z" />
+        <path
+            android:fillAlpha="0.55"
+            android:fillColor="#DC2626"
+            android:pathData="M14,18h31c-2,16 -15.5,28.8 -31,34.32z" />
+        <path
+            android:fillAlpha="0.55"
+            android:fillColor="#DC2626"
+            android:pathData="M94,18h-31c2,16 15.5,28.8 31,34.32z" />
+        <!-- Valance: 80 x 9 at (14,14), corner radius 2 -->
+        <path
+            android:fillColor="#FBBF24"
+            android:pathData="M16,14h76a2,2 0 0 1 2,2v5a2,2 0 0 1 -2,2h-76a2,2 0 0 1 -2,-2v-5a2,2 0 0 1 2,-2z" />
+        <!-- Stage line -->
+        <path
+            android:pathData="M24,88h60"
+            android:strokeAlpha="0.7"
+            android:strokeColor="#FBBF24"
+            android:strokeLineCap="round"
+            android:strokeWidth="2" />
+    </group>
 </vector>

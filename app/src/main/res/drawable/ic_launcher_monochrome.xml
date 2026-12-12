@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Themed (Android 13+) launcher icon layer: the foreground's code, curtains and valance in one
+  solid colour (the system tints it). The translucent curtain highlights and the stage line are
+  left out. Same scale as ic_launcher_foreground.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.6667"
+        android:scaleY="0.6667">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M36,45h15v3h-15z M57,45h15v3h-15z M36,48h3v3h-3z M48,48h3v3h-3z M57,48h3v3h-3z M69,48h3v3h-3z M36,51h3v3h-3z M42,51h3v3h-3z M48,51h3v3h-3z M57,51h3v3h-3z M63,51h3v3h-3z M69,51h3v3h-3z M36,54h3v3h-3z M48,54h3v3h-3z M57,54h3v3h-3z M69,54h3v3h-3z M36,57h15v3h-15z M57,57h15v3h-15z M54,63h6v3h-6z M66,63h3v3h-3z M36,66h15v3h-15z M54,66h6v3h-6z M63,66h9v3h-9z M36,69h3v3h-3z M48,69h3v3h-3z M66,69h6v3h-6z M36,72h3v3h-3z M42,72h3v3h-3z M48,72h3v3h-3z M54,72h3v3h-3z M66,72h6v3h-6z M36,75h3v3h-3z M48,75h3v3h-3z M57,75h6v3h-6z M66,75h6v3h-6z M36,78h15v3h-15z M54,78h18v3h-18z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M14,18h31c0,20 -13.95,36 -31,44z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M94,18h-31c0,20 13.95,36 31,44z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M16,14h76a2,2 0 0 1 2,2v5a2,2 0 0 1 -2,2h-76a2,2 0 0 1 -2,-2v-5a2,2 0 0 1 2,-2z" />
+    </group>
+</vector>
