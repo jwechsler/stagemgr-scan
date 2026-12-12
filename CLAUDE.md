@@ -4,6 +4,8 @@ Android usher app for stagemgr digital tickets. An usher scans the QR code from 
 patron's confirmation email with the phone's camera; the app asks the stagemgr
 scanner API whether to admit and shows a full-screen green / yellow / red result.
 
+The app's display name (launcher label, `app_name`) is **StagemgrScan**; the applicationId, package and folder stay `ticketscan`.
+
 ## How it fits
 - Server: `../stagemgr` (branch `feature/digital-tickets` until merged). The API
   contract is `../stagemgr/docs/manual/developer/scanner-api.md`; that file is the

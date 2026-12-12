@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Ticket Scan</string>
+    <string name="app_name">StagemgrScan</string>
 
     <!-- Shared -->
     <string name="try_again">Try again</string>
