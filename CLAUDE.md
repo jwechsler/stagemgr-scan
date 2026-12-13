@@ -1,10 +1,10 @@
-# TICKETSCAN
+# STAGEMGR SCAN
 
 Android usher app for stagemgr digital tickets. An usher scans the QR code from a
 patron's confirmation email with the phone's camera; the app asks the stagemgr
 scanner API whether to admit and shows a full-screen green / yellow / red result.
 
-The app's display name (launcher label, `app_name`) is **StagemgrScan**; the applicationId, package and folder stay `ticketscan`.
+The app is **Stagemgr Scan** (launcher label, `app_name`). The applicationId and Kotlin package are `org.theaterwit.stagemgrscan`; the project folder and Gradle root project are `stagemgr-scan`.
 
 ## How it fits
 - Server: `../stagemgr` (branch `feature/digital-tickets` until merged). The API

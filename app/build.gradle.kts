@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "org.theaterwit.ticketscan"
+    namespace = "org.theaterwit.stagemgrscan"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "org.theaterwit.ticketscan"
+        applicationId = "org.theaterwit.stagemgrscan"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

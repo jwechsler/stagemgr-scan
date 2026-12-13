@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ticketscan"
+rootProject.name = "stagemgr-scan"
 include(":app")

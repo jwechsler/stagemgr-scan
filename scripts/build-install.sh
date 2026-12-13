@@ -3,7 +3,7 @@
 # Usage: scripts/build-install.sh
 set -euo pipefail
 
-readonly APP_ID="org.theaterwit.ticketscan"
+readonly APP_ID="org.theaterwit.stagemgrscan"
 readonly ACTIVITY=".MainActivity"
 readonly DEFAULT_JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 readonly DEFAULT_SDK="${HOME}/Library/Android/sdk"
