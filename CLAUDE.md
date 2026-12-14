@@ -30,3 +30,18 @@ The app is **Stagemgr Scan** (launcher label, `app_name`). The applicationId and
 - Never commit `.env`, `local.properties`, keystores or tokens.
 - GitHub account: jwechsler.
 - No theater-specific names or addresses in the code; the server supplies all copy.
+
+## Releasing to operators' phones
+- `scripts/build-release.sh` runs the unit tests, builds the signed release app and copies
+  it to `dist/stagemgr-scan-<version>.apk`. An operator installs it by tapping the file on
+  the phone; no developer mode or cable. `scripts/build-install.sh` remains the debug build
+  for the development phone over USB.
+- The signing key is outside the repository: `~/.config/stagemgr-scan/release.jks`, with its
+  passwords in `keystore.properties` beside it (`STAGEMGR_SCAN_KEYSTORE_PROPERTIES` points
+  the build elsewhere). Both files must be backed up: a phone takes an update only from the
+  same key, and without it every phone must uninstall, reinstall and pair again.
+- Raise `versionCode` (and `versionName`) in `app/build.gradle.kts` for every release sent
+  out. A phone refuses a file whose `versionCode` is lower than the one installed.
+- Debug and release builds share one applicationId but are signed with different keys, so a
+  phone holds one or the other; switching means uninstalling first.
+- The release build is HTTPS-only. The server address comes from the pairing code.

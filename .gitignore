@@ -19,3 +19,6 @@ captures/
 *.iml
 .DS_Store
 .kotlin/
+
+# Release apps built by scripts/build-release.sh
+dist/

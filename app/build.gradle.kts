@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,17 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
 }
+
+// The release signing key lives outside the repository, so that no clean-up of the project
+// folder can delete it. This file names the keystore and its passwords; see CLAUDE.md.
+val keystorePropertiesFile = file(
+    System.getenv("STAGEMGR_SCAN_KEYSTORE_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/.config/stagemgr-scan/keystore.properties",
+)
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) keystorePropertiesFile.inputStream().use { load(it) }
+}
+val hasReleaseKey = keystorePropertiesFile.exists()
 
 android {
     namespace = "org.theaterwit.stagemgrscan"
@@ -18,9 +31,22 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Without the key the release APK is left unsigned and no phone will install it.
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
