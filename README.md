@@ -160,10 +160,24 @@ Copyright (C) 2026 Theater Wit
 
 Stagemgr Scan is free software: you can redistribute it and/or modify it under the terms
 of the GNU General Public License as published by the Free Software Foundation, either
-version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+version 3 of the License, or (at your option) any later version. It is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty
+of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the
+full text.
 
-The app links to third-party libraries under their own licenses. Most are Apache 2.0;
+### Additional permission under GNU GPL version 3 section 7
+
+If you modify this Program, or any covered work, by linking or combining it with Google
+ML Kit (or a modified version of that library), containing parts covered by the terms of
+the Google ML Kit Terms of Service, the licensors of this Program grant you additional
+permission to convey the resulting work.
+
+This permission is also recorded in [LICENSE-EXCEPTION](LICENSE-EXCEPTION). It covers
+only Theater Wit's license: anyone who distributes the app must still follow Google's
+terms for ML Kit.
+
+### Third-party libraries
+
+The app links to third-party libraries under their own licenses. Most are Apache 2.0.
 ML Kit barcode scanning is distributed by Google under the ML Kit Terms of Service and is
-not open source.
+not open source, which is why the permission above exists.
