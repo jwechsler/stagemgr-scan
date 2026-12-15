@@ -20,6 +20,9 @@ and reporting all happen in Stagemgr. See [Using it with Stagemgr](#using-it-wit
 - **Keeps working without a connection.** The app downloads the day's door list, answers
   from it when the server cannot be reached, and uploads the queued scans when the
   connection returns.
+- **Scans for the venue it is assigned to.** An administrator assigns each phone to one
+  venue, or to all venues, in Stagemgr. The app shows the venue and follows a change made
+  there; the usher has nothing to choose. A ticket for another venue shows red.
 - **Pairs once.** A phone is paired by scanning a code from Stagemgr's admin pages. It
   needs no account or password, and an administrator can revoke it at any time.
 - **Keeps patron data on the phone.** The door list is stored in app-private storage, is
@@ -48,9 +51,10 @@ Play Protect may warn about an app it has not seen before; choose to install any
 ### Pairing the phone
 
 1. In Stagemgr, an administrator goes to **Options > Scanner devices**, clicks
-   **Add device** and names the phone. The page then shows a pairing code, which works
-   once and expires after 15 minutes.
-2. Scan that code with the app. The phone is now paired and fetches the day's door list.
+   **Add device**, names the phone and assigns its venue. The page then shows a pairing
+   code, which works once and expires after 15 minutes.
+2. Scan that code with the app. The phone is now paired, shows the venue it is assigned to
+   and fetches the day's door list.
 3. Tap **Start scanning**.
 
 The pairing code carries the server's address, so there is nothing to type.

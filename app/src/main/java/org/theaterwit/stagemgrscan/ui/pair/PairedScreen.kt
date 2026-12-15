@@ -55,6 +55,13 @@ fun PairedScreen(state: PairedUiState, onStartScanning: () -> Unit, modifier: Mo
                 textAlign = TextAlign.Center,
             )
         }
+        state.venueName?.let {
+            Text(
+                text = stringResource(R.string.paired_venue, it),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
+            )
+        }
         if (state.server.isNotEmpty()) {
             Text(
                 text = state.server,

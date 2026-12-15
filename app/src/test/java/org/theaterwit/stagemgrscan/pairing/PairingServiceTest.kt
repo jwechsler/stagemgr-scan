@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.theaterwit.stagemgrscan.api.ApiJson
 import org.theaterwit.stagemgrscan.api.ApiResult
 import org.theaterwit.stagemgrscan.api.DeviceInfo
 import org.theaterwit.stagemgrscan.api.DocExamples
@@ -62,5 +63,24 @@ class PairingServiceTest {
         assertEquals(PairingResult.Reason.UNREACHABLE, result.reason)
         assertEquals(PairingStrings.UNREACHABLE, result.message)
         assertNull(store.current())
+    }
+
+    @Test
+    fun `pairing a device assigned to a venue stores the venue`() = runTest {
+        client.pairAnswer = ApiResult.Success(ApiJson.decodeFromString(PairingResponse.serializer(), DocExamples.PAIRING_CREATED_FOR_VENUE))
+
+        service.pair(DocExamples.PAIRING_QR)
+
+        assertEquals("Studio Two", store.current()?.venueName)
+        assertEquals(PairingState.Paired("Lobby phone 1", DocExamples.SERVER, "Studio Two"), store.state.value)
+    }
+
+    @Test
+    fun `pairing with a server that names no venue stores none`() = runTest {
+        client.pairAnswer = ApiResult.Success(ApiJson.decodeFromString(PairingResponse.serializer(), DocExamples.PAIRING_CREATED))
+
+        service.pair(DocExamples.PAIRING_QR)
+
+        assertNull(store.current()?.venueName)
     }
 }

@@ -54,7 +54,8 @@ class PairingService(
         return when (val answer = client.pair(code.server, code.pairingToken)) {
             is ApiResult.Success -> {
                 val device = answer.value.device
-                store.save(StoredPairing(code.server, answer.value.deviceToken, device.id, device.name))
+                val venueName = DeviceVenue.fromWire(device.venue)
+                store.save(StoredPairing(code.server, answer.value.deviceToken, device.id, device.name, venueName))
                 PairingResult.Paired(device.name, code.server)
             }
             is ApiResult.Unreachable -> refused(PairingResult.Reason.UNREACHABLE, null, PairingStrings.UNREACHABLE)

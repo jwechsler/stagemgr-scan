@@ -7,6 +7,7 @@ import org.theaterwit.stagemgrscan.api.ApiResult
 import org.theaterwit.stagemgrscan.api.DoorList
 import org.theaterwit.stagemgrscan.api.ScannerClient
 import org.theaterwit.stagemgrscan.api.WireTime
+import org.theaterwit.stagemgrscan.pairing.DeviceVenue
 import org.theaterwit.stagemgrscan.pairing.PairingStore
 import org.theaterwit.stagemgrscan.scan.OfflineDoorList
 import org.theaterwit.stagemgrscan.store.DataRetention
@@ -32,7 +33,10 @@ sealed interface DoorListSyncResult {
     data class Failed(val message: String, val isRetryable: Boolean) : DoorListSyncResult
 }
 
-/** Downloads today's door list, replaces the stored one, and purges anything older than today. */
+/**
+ * Downloads today's door list, replaces the stored one, and purges anything older than today.
+ * Each download also brings the device's venue up to date (see [PairingStore.updateVenue]).
+ */
 class DoorListSync(
     private val client: ScannerClient,
     private val pairing: PairingStore,
@@ -76,6 +80,8 @@ class DoorListSync(
         val syncedAt = clock.instant()
         val meta = DoorListMeta(date = date, generatedAt = WireTime.parseOrNull(wire.generatedAt), syncedAt = syncedAt)
         doorLists.replace(StoredDoorList(meta, OfflineDoorList.fromWire(wire)))
+        // The list was built for the venue it names, so the venue shown changes with the list.
+        pairing.updateVenue(DeviceVenue.fromWire(wire.venue))
         retention.purgeOld(LocalDate.now(clock))
         return DoorListSyncResult.Synced(wire.performances.size, wire.tickets.size, syncedAt)
     }

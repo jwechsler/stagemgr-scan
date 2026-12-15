@@ -82,8 +82,12 @@ class ViewModelActionsTest {
 
     private val synced = DoorListSyncResult.Synced(1, 2, Instant.EPOCH)
 
-    private fun settings(summary: UploadSummary, syncCalls: MutableList<Unit>) = SettingsViewModel(
-        MutableStateFlow(PairingState.Paired("Lobby phone 1", "https://x.example")),
+    private fun settings(
+        summary: UploadSummary,
+        syncCalls: MutableList<Unit>,
+        pairing: MutableStateFlow<PairingState> = MutableStateFlow(PairingState.Paired("Lobby phone 1", "https://x.example")),
+    ) = SettingsViewModel(
+        pairing,
         MutableStateFlow(0),
         SettingsActions(upload = { summary }, syncDoorList = { syncCalls += Unit; synced }, unpair = {}),
         appVersion = "1.0",
@@ -116,5 +120,19 @@ class ViewModelActionsTest {
         assertEquals(SettingsMessage.Uploaded(summary, null), vm.state.value.message)
         assertEquals(0, syncCalls.size)
         assertNull((vm.state.value.message as SettingsMessage.Uploaded).doorList)
+    }
+
+    @Test
+    fun `settings shows the device's venue, follows a reassignment, and has none for all venues`() = runTest(dispatcher) {
+        val pairing = MutableStateFlow<PairingState>(PairingState.Paired("Lobby phone 1", "https://x.example", "Studio Two"))
+        val vm = settings(UploadSummary(0, 0, 0, 0), mutableListOf(), pairing)
+        backgroundScope.launch { vm.state.collect {} }
+        runCurrent()
+        assertEquals("Studio Two", vm.state.value.venueName)
+
+        pairing.value = PairingState.Paired("Lobby phone 1", "https://x.example", null)
+        runCurrent()
+
+        assertNull(vm.state.value.venueName)
     }
 }

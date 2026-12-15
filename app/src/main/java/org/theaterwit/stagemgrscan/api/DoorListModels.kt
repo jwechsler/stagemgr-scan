@@ -12,6 +12,11 @@ data class DoorList(
     @SerialName("performances") val performances: List<DoorListPerformance> = emptyList(),
     @SerialName("tickets") val tickets: List<DoorListTicket> = emptyList(),
     /**
+     * The venue this device is assigned to; the list then holds only that venue's performances
+     * and tickets. Absent when the device covers all venues.
+     */
+    @SerialName("venue") val venue: String? = null,
+    /**
      * Development servers only: the frozen "now" the server judges scans against (ISO 8601
      * with offset). The list's date, performances and tickets are then that day's. Absent otherwise.
      */

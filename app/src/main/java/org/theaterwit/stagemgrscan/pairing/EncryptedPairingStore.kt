@@ -31,10 +31,23 @@ class EncryptedPairingStore(
                     KEY_TOKEN to cipher.encrypt(pairing.deviceToken),
                     KEY_DEVICE_ID to pairing.deviceId,
                     KEY_DEVICE_NAME to pairing.deviceName,
+                    KEY_VENUE_NAME to pairing.venueName,
                 ),
             )
             cached = pairing
             mutableState.value = stateOf(pairing)
+        }
+    }
+
+    override fun updateVenue(venueName: String?) {
+        synchronized(lock) {
+            val pairing = cached ?: return
+            if (pairing.venueName == venueName) return
+            // Only this key is written, so the token is not encrypted again; null removes the key.
+            storage.putAll(mapOf(KEY_VENUE_NAME to venueName))
+            val updated = pairing.copy(venueName = venueName)
+            cached = updated
+            mutableState.value = stateOf(updated)
         }
     }
 
@@ -58,7 +71,8 @@ class EncryptedPairingStore(
             storage.clear()
             return null
         }
-        return StoredPairing(server, token, deviceId, deviceName)
+        // No venue key: the device covers all venues, or was paired before devices had venues.
+        return StoredPairing(server, token, deviceId, deviceName, storage.getString(KEY_VENUE_NAME))
     }
 
     private companion object {
@@ -66,8 +80,9 @@ class EncryptedPairingStore(
         const val KEY_TOKEN = "device_token_ciphertext"
         const val KEY_DEVICE_ID = "device_id"
         const val KEY_DEVICE_NAME = "device_name"
+        const val KEY_VENUE_NAME = "venue_name"
 
         fun stateOf(pairing: StoredPairing?): PairingState =
-            if (pairing == null) PairingState.NotPaired else PairingState.Paired(pairing.deviceName, pairing.serverBaseUrl)
+            if (pairing == null) PairingState.NotPaired else PairingState.Paired(pairing.deviceName, pairing.serverBaseUrl, pairing.venueName)
     }
 }

@@ -165,4 +165,27 @@ class PairedViewModelTest {
 
         assertEquals(PairedUiState("", "", FirstDoorList.Loading), state)
     }
+
+    // --- The device's venue ---
+
+    @Test
+    fun `an assigned device shows its venue, and a reassignment replaces it`() = runTest(dispatcher) {
+        pairing.value = paired.copy(venueName = "Studio Two")
+        val vm = PairedViewModel(pairing, latest, online)
+        runCurrent()
+        assertEquals("Studio Two", vm.state.value.venueName)
+
+        pairing.value = paired.copy(venueName = "Studio One")
+        runCurrent()
+
+        assertEquals("Studio One", vm.state.value.venueName)
+    }
+
+    @Test
+    fun `a device covering all venues shows no venue line`() = runTest(dispatcher) {
+        val vm = PairedViewModel(pairing, latest, online)
+        runCurrent()
+
+        assertNull(vm.state.value.venueName)
+    }
 }

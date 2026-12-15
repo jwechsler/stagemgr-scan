@@ -81,13 +81,18 @@ class InMemoryPairingStore(initial: StoredPairing? = null) : PairingStore {
         mutableState.value = stateOf(pairing)
     }
 
+    override fun updateVenue(venueName: String?) {
+        val current = pairing ?: return
+        save(current.copy(venueName = venueName))
+    }
+
     override fun clear() {
         pairing = null
         mutableState.value = PairingState.NotPaired
     }
 
     private fun stateOf(p: StoredPairing?): PairingState =
-        if (p == null) PairingState.NotPaired else PairingState.Paired(p.deviceName, p.serverBaseUrl)
+        if (p == null) PairingState.NotPaired else PairingState.Paired(p.deviceName, p.serverBaseUrl, p.venueName)
 }
 
 class InMemoryDoorListRepository(var stored: StoredDoorList? = null) : DoorListRepository {

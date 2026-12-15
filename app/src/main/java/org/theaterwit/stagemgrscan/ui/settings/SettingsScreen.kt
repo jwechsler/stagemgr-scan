@@ -40,6 +40,8 @@ fun SettingsScreen(state: SettingsUiState, callbacks: SettingsCallbacks, modifie
         Text(text = stringResource(R.string.settings), style = MaterialTheme.typography.headlineLarge)
         Fact(stringResource(R.string.settings_server), state.server.orEmpty())
         Fact(stringResource(R.string.settings_device_name), state.deviceName.orEmpty())
+        // Read-only: an administrator assigns the venue in Stagemgr.
+        Fact(stringResource(R.string.settings_venue), state.venueName ?: stringResource(R.string.settings_all_venues))
         Fact(stringResource(R.string.settings_app_version), state.appVersion)
 
         BigButton(stringResource(R.string.settings_upload_now), callbacks.onUploadNow, isEnabled = !state.isBusy)

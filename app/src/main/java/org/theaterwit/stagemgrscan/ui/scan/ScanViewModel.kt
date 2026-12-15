@@ -35,6 +35,8 @@ data class ScanHeaderUi(
     /** "7:02 PM", or null when the phone has no door list (shown as a warning). */
     val listUpdatedAt: String? = null,
     val deviceName: String? = null,
+    /** The venue this device is assigned to; null when it covers all venues (nothing is shown). */
+    val venueName: String? = null,
     /** "Wed Feb 17, 1:00 PM" when the stored door list has a development pretend time; else null. */
     val testClock: String? = null,
 )
@@ -90,11 +92,13 @@ class ScanViewModel(
         sources.pairingState,
         sources.doorListPretendTime,
     ) { isOnline, queued, lastSync, pairing, pretendTime ->
+        val paired = pairing as? PairingState.Paired
         ScanHeaderUi(
             isOnline = isOnline,
             queuedScanCount = queued,
             listUpdatedAt = lastSync?.let(time::clock),
-            deviceName = (pairing as? PairingState.Paired)?.deviceName,
+            deviceName = paired?.deviceName,
+            venueName = paired?.venueName,
             testClock = pretendTime?.let(DisplayTime::testClock),
         )
     }

@@ -281,4 +281,28 @@ class ScanViewModelTest {
 
         assertEquals(2, vm.state.value.result?.offlineWaitingCount)
     }
+
+    // --- The device's venue in the header ---
+
+    @Test
+    fun `the header shows no venue for a device covering all venues`() = runTest(dispatcher) {
+        val vm = viewModel()
+
+        assertNull(vm.state.value.header.venueName)
+    }
+
+    @Test
+    fun `the header shows the device's venue and follows a reassignment`() = runTest(dispatcher) {
+        pairingState.value = PairingState.Paired("Lobby phone 1", DocExamples.SERVER, "Studio Two")
+        val vm = viewModel()
+        assertEquals("Studio Two", vm.state.value.header.venueName)
+
+        pairingState.value = PairingState.Paired("Lobby phone 1", DocExamples.SERVER, "Studio One")
+        runCurrent()
+        assertEquals("Studio One", vm.state.value.header.venueName)
+
+        pairingState.value = PairingState.Paired("Lobby phone 1", DocExamples.SERVER, null)
+        runCurrent()
+        assertNull(vm.state.value.header.venueName)
+    }
 }

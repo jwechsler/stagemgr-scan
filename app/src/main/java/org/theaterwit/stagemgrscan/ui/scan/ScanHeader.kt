@@ -19,7 +19,7 @@ import org.theaterwit.stagemgrscan.ui.theme.WarningColour
 
 private val ONLINE_COLOUR = Color(0xFF69F0AE)
 
-/** Connection, upload queue, door list age and device name, always on screen while scanning. */
+/** Connection, device name, the device's venue, upload queue and door list age, always on screen while scanning. */
 @Composable
 fun ScanHeader(header: ScanHeaderUi, modifier: Modifier = Modifier) {
     Column(
@@ -38,6 +38,9 @@ fun ScanHeader(header: ScanHeaderUi, modifier: Modifier = Modifier) {
             header.deviceName?.let {
                 Text(text = it, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             }
+        }
+        header.venueName?.let {
+            Text(text = stringResource(R.string.header_venue, it), style = MaterialTheme.typography.titleLarge)
         }
         if (header.queuedScanCount > 0) {
             Text(

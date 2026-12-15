@@ -100,7 +100,7 @@ class QueueUploader(
 
     private suspend fun recordOutcome(scan: ScanRecord, result: BatchItemResult.Outcome): Tally {
         val serverKind = OutcomeMapper.kindFor(result.outcome.result)
-        val isConflict = serverKind != scan.verdictKind
+        val isConflict = UploadConflict.isConflict(phoneKind = scan.verdictKind, serverKind = serverKind)
         scans.markUploaded(scan.clientScanId, result.outcome.result, result.outcome.message, isConflict)
         if (serverKind in ScanService.ADMITTED_KINDS) doorLists.markUsed(scan.tokenDigest)
         return Tally(uploaded = 1, conflicts = if (isConflict) 1 else 0)

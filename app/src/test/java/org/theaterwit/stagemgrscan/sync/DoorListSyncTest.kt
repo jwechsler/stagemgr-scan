@@ -17,6 +17,7 @@ import org.theaterwit.stagemgrscan.fakes.FakeScannerClient
 import org.theaterwit.stagemgrscan.fakes.InMemoryDoorListRepository
 import org.theaterwit.stagemgrscan.fakes.InMemoryPairingStore
 import org.theaterwit.stagemgrscan.fakes.InMemoryScanRepository
+import org.theaterwit.stagemgrscan.pairing.PairingState
 import org.theaterwit.stagemgrscan.pairing.StoredPairing
 import org.theaterwit.stagemgrscan.scan.DoorListFixtures
 import org.theaterwit.stagemgrscan.store.DataRetention
@@ -134,5 +135,50 @@ class DoorListSyncTest {
 
         sync.forgetLatestResult()
         assertNull(sync.latestResult.value)
+    }
+
+    // --- The device's venue follows the door list ---
+
+    private val venueList: DoorList = ApiJson.decodeFromString(DoorList.serializer(), DocExamples.DOOR_LIST_FOR_VENUE)
+
+    @Test
+    fun `a synced door list that names a venue sets the device's venue`() = runTest {
+        client.doorListAnswer = ApiResult.Success(venueList)
+
+        sync.sync()
+
+        assertEquals("Studio Two", pairing.current()?.venueName)
+        assertEquals(PairingState.Paired("Lobby phone 1", DocExamples.SERVER, "Studio Two"), pairing.state.value)
+    }
+
+    @Test
+    fun `a later door list for another venue replaces the venue set at pairing`() = runTest {
+        pairing.updateVenue("Studio One")
+        client.doorListAnswer = ApiResult.Success(venueList)
+
+        sync.sync()
+
+        assertEquals("Studio Two", pairing.current()?.venueName)
+    }
+
+    @Test
+    fun `a later door list without a venue means the device now covers all venues`() = runTest {
+        pairing.updateVenue("Studio Two")
+        client.doorListAnswer = ApiResult.Success(newList)
+
+        sync.sync()
+
+        assertNull(pairing.current()?.venueName)
+        assertEquals(PairingState.Paired("Lobby phone 1", DocExamples.SERVER, null), pairing.state.value)
+    }
+
+    @Test
+    fun `a failed download keeps the venue the phone already has`() = runTest {
+        pairing.updateVenue("Studio Two")
+        client.doorListAnswer = ApiResult.Unreachable(IOException("no route"))
+
+        sync.sync()
+
+        assertEquals("Studio Two", pairing.current()?.venueName)
     }
 }

@@ -31,6 +31,8 @@ sealed interface SettingsMessage {
 data class SettingsUiState(
     val server: String? = null,
     val deviceName: String? = null,
+    /** The venue this device is assigned to; null when it covers all venues. */
+    val venueName: String? = null,
     val appVersion: String = "",
     val queuedScanCount: Int = 0,
     val isBusy: Boolean = false,
@@ -65,6 +67,7 @@ class SettingsViewModel(
         SettingsUiState(
             server = paired?.server,
             deviceName = paired?.deviceName,
+            venueName = paired?.venueName,
             appVersion = appVersion,
             queuedScanCount = queued,
             isBusy = local.isBusy,

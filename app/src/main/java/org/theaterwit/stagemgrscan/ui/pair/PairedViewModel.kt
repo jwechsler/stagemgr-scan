@@ -33,6 +33,8 @@ data class PairedUiState(
     val deviceName: String,
     val server: String,
     val doorList: FirstDoorList,
+    /** The venue this device is assigned to; null when it covers all venues (no line is shown). */
+    val venueName: String? = null,
     /** "Wed Feb 17, 1:00 PM" when the stored door list has a development pretend time; else null. */
     val testClock: String? = null,
 )
@@ -83,6 +85,7 @@ class PairedViewModel(
             return PairedUiState(
                 deviceName = paired?.deviceName.orEmpty(),
                 server = paired?.server.orEmpty(),
+                venueName = paired?.venueName,
                 doorList = doorList(sync, isOnline, hasWaitedTooLong),
                 testClock = pretendTime?.let(DisplayTime::testClock),
             )

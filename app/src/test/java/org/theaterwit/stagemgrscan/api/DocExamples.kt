@@ -40,6 +40,15 @@ object DocExamples {
 }
 """
 
+    /** The device is assigned to a venue. */
+    const val PAIRING_CREATED_FOR_VENUE = """
+{
+  "device_token": "EXAMPLE-device-token-not-a-real-one-000000",
+  "device": { "id": 7, "name": "Lobby phone 1", "venue": "Studio Two" },
+  "server_time": "2026-12-12T18:02:11-06:00"
+}
+"""
+
     const val PAIRING_FAILED = """
 { "error": "pairing_failed", "message": "This pairing code is not valid. Ask an administrator for a new one." }
 """
@@ -47,6 +56,24 @@ object DocExamples {
     const val STATUS = """
 {
   "device": { "id": 7, "name": "Lobby phone 1" },
+  "server_time": "2026-12-12T18:02:40-06:00",
+  "api_version": 1
+}
+"""
+
+    /** The device is assigned to a venue. */
+    const val STATUS_FOR_VENUE = """
+{
+  "device": { "id": 7, "name": "Lobby phone 1", "venue": "Studio Two" },
+  "server_time": "2026-12-12T18:02:40-06:00",
+  "api_version": 1
+}
+"""
+
+    /** The device covers all venues. */
+    const val STATUS_ALL_VENUES = """
+{
+  "device": { "id": 7, "name": "Lobby phone 1", "venue": null },
   "server_time": "2026-12-12T18:02:40-06:00",
   "api_version": 1
 }
@@ -77,6 +104,20 @@ object DocExamples {
 {
   "result": "wrong_performance",
   "message": "Ticket is for another performance: 12/13/2026 at 7:30PM",
+  "order_id": 4822,
+  "holder_name": "Sam Sample",
+  "seating": "general",
+  "ticket_count": 2,
+  "production": "Sample Production",
+  "performance_at": "2026-12-13T19:30:00-06:00"
+}
+"""
+
+    /** A ticket for another venue, scanned by a device assigned to a venue. */
+    const val WRONG_PERFORMANCE_OTHER_VENUE = """
+{
+  "result": "wrong_performance",
+  "message": "Ticket is for another venue: Studio Two, 12/13/2026 at 7:30PM",
   "order_id": 4822,
   "holder_name": "Sam Sample",
   "seating": "general",
@@ -168,6 +209,37 @@ object DocExamples {
       "holder_name": "Pat Example",
       "seating": "reserved",
       "seats": ["C-4", "C-5"],
+      "status": "ready"
+    }
+  ]
+}
+"""
+
+    /** The door list of a device assigned to a venue: only that venue's performances and tickets. */
+    const val DOOR_LIST_FOR_VENUE = """
+{
+  "generated_at": "2026-12-12T17:00:00-06:00",
+  "date": "2026-12-12",
+  "admission_window_seconds": 5400,
+  "venue": "Studio Two",
+  "performances": [
+    {
+      "id": 913,
+      "production": "Sample Production",
+      "performance_at": "2026-12-12T19:30:00-06:00",
+      "venue": "Studio Two",
+      "counts": { "digital_orders": 12, "admitted": 0 }
+    }
+  ],
+  "tickets": [
+    {
+      "token_digest": "7c2d…41b8",
+      "order_id": 4830,
+      "performance_id": 913,
+      "performance_at": "2026-12-12T19:30:00-06:00",
+      "holder_name": "Sam Sample",
+      "seating": "general",
+      "ticket_count": 2,
       "status": "ready"
     }
   ]

@@ -25,6 +25,11 @@ data class PairingRequest(
 data class DeviceInfo(
     @SerialName("id") val id: Long,
     @SerialName("name") val name: String,
+    /**
+     * The venue an administrator assigned this device to; null when it covers all venues.
+     * A server from before device venues leaves the key out, which reads the same.
+     */
+    @SerialName("venue") val venue: String? = null,
 )
 
 /** `201` answer to `POST /pairing`. The device token is returned once and never again. */

@@ -25,6 +25,7 @@
     <!-- Paired confirmation -->
     <string name="paired_title">Paired</string>
     <string name="paired_device_name">This phone is now %s</string>
+    <string name="paired_venue">Venue: %s</string>
     <string name="paired_door_list_loading">Getting today\'s door list…</string>
     <plurals name="paired_door_list_ready">
         <item quantity="one">Door list ready: %d ticket today</item>
@@ -37,6 +38,7 @@
     <!-- Scan screen header -->
     <string name="header_online">Online</string>
     <string name="header_offline">Offline</string>
+    <string name="header_venue">Venue: %s</string>
     <plurals name="header_waiting">
         <item quantity="one">%d waiting to upload</item>
         <item quantity="other">%d waiting to upload</item>
@@ -68,6 +70,8 @@
     <!-- Settings -->
     <string name="settings_server">Stagemgr address</string>
     <string name="settings_device_name">Device name</string>
+    <string name="settings_venue">Venue</string>
+    <string name="settings_all_venues">All venues</string>
     <string name="settings_app_version">App version</string>
     <string name="settings_upload_now">Upload now</string>
     <string name="settings_refresh_door_list">Refresh door list</string>

@@ -25,6 +25,15 @@ The app is **Stagemgr Scan** (launcher label, `app_name`). The applicationId and
   (`admission_window_seconds` in the door list); apply the same rule offline.
 - The door list holds patron names: app-private storage, replaced at each sync,
   deleted the day after the performance.
+- A scanner device is assigned to one venue, or to all venues, by an administrator in
+  stagemgr. The server sends the venue's name (pairing, status and door list answers) and an
+  assigned device's door list holds only that venue's tickets. The app keeps the name with the
+  pairing, refreshes it at every door list sync, and only displays it (scan header, Paired
+  screen, Settings). The usher selects nothing. A ticket for another venue is the server's
+  `wrong_performance` with its own message.
+- An uploaded offline scan is "Server disagreed" only when the phone's and the server's
+  verdicts differ in a way that matters at the door: two different red verdicts are not a
+  conflict (`UploadConflict`).
 - The owner is new to Android: explain every Android step from zero.
 
 ## Rules

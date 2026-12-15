@@ -26,8 +26,9 @@ enum class UploadState {
  * @property ticketToken kept only while queued; null once the server has answered for it.
  * @property serverResult the server's wire `result` for an uploaded offline scan.
  * @property serverMessage the server's message for an uploaded or refused offline scan.
- * @property isConflict the server's answer for an uploaded offline scan differs in kind
- *   from what the phone showed (for example the phone admitted, the server says already admitted).
+ * @property isConflict the server's answer for an uploaded offline scan disagrees with what the
+ *   phone showed (for example the phone admitted, the server says already admitted). Two
+ *   different red answers do not count: see UploadConflict in the sync package.
  */
 data class ScanRecord(
     val clientScanId: String,

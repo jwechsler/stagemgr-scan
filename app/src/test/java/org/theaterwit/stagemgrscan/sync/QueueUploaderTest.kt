@@ -162,6 +162,30 @@ class QueueUploaderTest {
     }
 
     @Test
+    fun `phone not valid and server wrong performance for another venue is not a conflict`() = runTest {
+        scans.add(queued("a", 0, kind = VerdictKind.NOT_VALID))
+        answerAll(result = "wrong_performance", message = "Ticket is for another venue: Studio Two, 12/13/2026 at 7:30PM")
+
+        val summary = uploader.upload()
+
+        assertFalse(row("a").isConflict)
+        assertEquals("wrong_performance", row("a").serverResult)
+        assertEquals(1, summary.uploaded)
+        assertEquals(0, summary.conflicts)
+    }
+
+    @Test
+    fun `phone admitted and server wrong performance is a conflict`() = runTest {
+        scans.add(queued("a", 0, kind = VerdictKind.ADMITTED))
+        answerAll(result = "wrong_performance", message = "Ticket is for another venue: Studio Two, 12/13/2026 at 7:30PM")
+
+        val summary = uploader.upload()
+
+        assertTrue(row("a").isConflict)
+        assertEquals(1, summary.conflicts)
+    }
+
+    @Test
     fun `an uploaded admission marks the door list entry used`() = runTest {
         scans.add(queued("a", 0, digest = DoorListFixtures.ticketCode.digest))
         answerAll(result = "admitted")

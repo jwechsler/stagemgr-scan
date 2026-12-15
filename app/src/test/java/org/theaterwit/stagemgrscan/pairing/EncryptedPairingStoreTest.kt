@@ -64,4 +64,66 @@ class EncryptedPairingStoreTest {
         shown.forEach { assertFalse("$it", it.toString().contains(DocExamples.DEVICE_TOKEN)) }
         assertFalse(TokenCipherException("cannot decrypt").toString().contains(DocExamples.DEVICE_TOKEN))
     }
+
+    @Test
+    fun `the venue is saved with the pairing and survives reopening`() {
+        EncryptedPairingStore(storage, cipher).save(pairing.copy(venueName = "Studio Two"))
+
+        val reopened = EncryptedPairingStore(storage, cipher)
+
+        assertEquals("Studio Two", reopened.current()?.venueName)
+        assertEquals(PairingState.Paired("Lobby phone 1", DocExamples.SERVER, "Studio Two"), reopened.state.value)
+    }
+
+    @Test
+    fun `a pairing stored without a venue reads as all venues`() {
+        EncryptedPairingStore(storage, cipher).save(pairing)
+
+        val reopened = EncryptedPairingStore(storage, cipher)
+
+        assertNull(reopened.current()?.venueName)
+        assertEquals(PairingState.Paired("Lobby phone 1", DocExamples.SERVER, null), reopened.state.value)
+    }
+
+    @Test
+    fun `updating the venue changes the state and the stored value without touching the token`() {
+        val store = EncryptedPairingStore(storage, cipher)
+        store.save(pairing)
+
+        store.updateVenue("Studio Two")
+
+        assertEquals(PairingState.Paired("Lobby phone 1", DocExamples.SERVER, "Studio Two"), store.state.value)
+        assertEquals(pairing.copy(venueName = "Studio Two"), store.current())
+        assertEquals(1, cipher.encryptCalls)
+        assertEquals(pairing.copy(venueName = "Studio Two"), EncryptedPairingStore(storage, cipher).current())
+    }
+
+    @Test
+    fun `updating the venue to none removes it from the state and from storage`() {
+        val store = EncryptedPairingStore(storage, cipher)
+        store.save(pairing.copy(venueName = "Studio Two"))
+
+        store.updateVenue(null)
+
+        assertEquals(PairingState.Paired("Lobby phone 1", DocExamples.SERVER, null), store.state.value)
+        assertNull(EncryptedPairingStore(storage, cipher).current()?.venueName)
+    }
+
+    @Test
+    fun `updating the venue of an unpaired phone stores nothing`() {
+        val store = EncryptedPairingStore(storage, cipher)
+
+        store.updateVenue("Studio Two")
+
+        assertEquals(PairingState.NotPaired, store.state.value)
+        assertTrue(storage.values.isEmpty())
+    }
+
+    @Test
+    fun `a missing, null or blank wire venue means all venues`() {
+        assertNull(DeviceVenue.fromWire(null))
+        assertNull(DeviceVenue.fromWire(""))
+        assertNull(DeviceVenue.fromWire("   "))
+        assertEquals("Studio Two", DeviceVenue.fromWire(" Studio Two "))
+    }
 }
