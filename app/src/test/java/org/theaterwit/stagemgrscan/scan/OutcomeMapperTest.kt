@@ -31,10 +31,10 @@ class OutcomeMapperTest {
     }
 
     @Test
-    fun `wrong performance general admission example is yellow with the ticket count and the server's message`() {
+    fun `wrong performance general admission example is red with the ticket count and the server's message`() {
         val verdict = verdictOf(DocExamples.WRONG_PERFORMANCE_GENERAL)
         assertEquals(VerdictKind.WRONG_PERFORMANCE, verdict.kind)
-        assertEquals(VerdictColour.YELLOW, verdict.colour)
+        assertEquals(VerdictColour.RED, verdict.colour)
         assertEquals("Ticket is for another performance: 12/13/2026 at 7:30PM", verdict.message)
         assertEquals("Sam Sample", verdict.holderName)
         assertEquals("2 tickets", verdict.seatsLine)

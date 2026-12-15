@@ -70,7 +70,7 @@ class OfflineJudgeWindowTest {
             DocExamples.TICKET_URL, list, emptySet(), EVENING_AT.minusDays(1).toInstant(),
         )
         assertEquals(VerdictKind.WRONG_PERFORMANCE, verdict.kind)
-        assertEquals(VerdictColour.YELLOW, verdict.colour)
+        assertEquals(VerdictColour.RED, verdict.colour)
         assertEquals("Ticket is for another performance: 12/12/2026 at 7:30PM", verdict.message)
     }
 

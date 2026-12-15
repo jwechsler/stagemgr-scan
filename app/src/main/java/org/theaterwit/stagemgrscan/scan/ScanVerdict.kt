@@ -8,7 +8,9 @@ enum class VerdictColour { GREEN, YELLOW, RED }
 enum class VerdictKind(val colour: VerdictColour) {
     ADMITTED(VerdictColour.GREEN),
     ALREADY_ADMITTED(VerdictColour.YELLOW),
-    WRONG_PERFORMANCE(VerdictColour.YELLOW),
+    // Red, not yellow: the patron cannot be admitted to this performance, so the usher
+    // sends them to the box office; yellow is kept for an order that was already admitted.
+    WRONG_PERFORMANCE(VerdictColour.RED),
     SEE_BOX_OFFICE(VerdictColour.RED),
     NOT_VALID(VerdictColour.RED),
 }

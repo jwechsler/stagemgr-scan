@@ -16,7 +16,8 @@ The app is **Stagemgr Scan** (launcher label, `app_name`). The applicationId and
 
 ## Decisions (owner, December 2026)
 - Phone camera only (CameraX + ML Kit barcode scanning); no scanner hardware.
-- Colours: green admitted, yellow already admitted or wrong performance, red not valid.
+- Colours: green admitted, yellow already admitted, red not valid or wrong performance
+  (red since 14 December 2026; it was yellow).
 - Result lists seat labels for reserved seating, the ticket count for general admission.
 - No connection must not stop the house opening: results come from the downloaded door
   list, every scan is queued and uploaded when the connection returns.

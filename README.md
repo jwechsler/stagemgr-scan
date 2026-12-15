@@ -8,8 +8,8 @@ and the whole screen answers:
 | Screen | Meaning |
 |---|---|
 | **Green** | Admitted. Shows the seats, or the ticket count for general admission. |
-| **Yellow** | Already admitted, or a ticket for a different performance. |
-| **Red** | Not a valid ticket. |
+| **Yellow** | Already admitted. Shows when, and by which phone. |
+| **Red** | Not a valid ticket, or a ticket for a different performance. |
 
 The app is only the scanner. Selling digital tickets, emailing the codes, pairing phones
 and reporting all happen in Stagemgr. See [Using it with Stagemgr](#using-it-with-stagemgr).
