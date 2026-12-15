@@ -36,11 +36,13 @@ and reporting all happen in Stagemgr. See [Using it with Stagemgr](#using-it-wit
 
 ## Installing on a phone
 
-There is no app store listing. Each theater builds its own signed copy of the app (see
-[Building a release](#building-a-release)) and installs it from the file. The phone does
-not need developer mode or a cable.
+There is no app store listing. Signed builds are published on the
+[Releases page](https://github.com/jwechsler/stagemgr-scan/releases); each release lists
+the file's SHA-256 so a download can be checked. The phone does not need developer mode
+or a cable.
 
-1. Send the `.apk` file to the phone: a link on your own server, a shared drive or an
+1. On the phone, open the Releases page and download the `.apk` file of the latest
+   release. Or download it on a computer and send it to the phone: a shared drive or an
    email attachment.
 2. Tap the file on the phone. Android asks once to allow that app (the browser, Files or
    Drive) to install unknown apps. Allow it, then tap **Install**.
@@ -61,8 +63,10 @@ The pairing code carries the server's address, so there is nothing to type.
 
 ### Updating
 
-Send the new `.apk` and install it the same way. It installs over the old version and
-keeps the pairing, as long as both were signed with the same key.
+Download the new release's `.apk` and install it the same way. It installs over the old
+version and keeps the pairing, as long as both were signed with the same key. A phone
+running a copy you built yourself cannot update to a published release, or the other way
+round: uninstall the app first, then install and pair again.
 
 ### Removing a phone
 
@@ -101,6 +105,9 @@ Stagemgr development server on the same computer. Only the debug build allows pl
 and only to `localhost`.
 
 ### Building a release
+
+Most theaters can install a published release and skip this section. Build your own when
+you have changed the code or want to sign the app with your own key.
 
 A release must be signed with a key that you create once and keep. Phones accept an
 update only when it is signed with the same key as the installed app, so back up the key
